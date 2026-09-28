@@ -1,1 +1,34 @@
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap');
+
+@font-face {
+  font-family: 'Coconat';
+  src: url('../assets/fonts/Coconat-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Coconat';
+  src: url('../assets/fonts/Coconat-Demi.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Coconat';
+  src: url('../assets/fonts/Coconat-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Coconat and Manrope are bundled/loaded as webfonts, so drop the Google
+   font stacks — otherwise headings fall back to a serif while the
+   webfont is still loading. */
+:root {
+  --font-display: 'Coconat', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}

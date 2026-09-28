@@ -1,134 +1,88 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { SPRING, reveal } from "../motion";
 
-const bounce = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
+const CREAM = "#E5E1D4";
+const BROWN = "#3F1C1A";
+const INK_DIM = "rgba(63,28,26,0.6)";
+const HAIRLINE = "rgba(63,28,26,0.14)";
+const DISPLAY = "'Coconat', sans-serif";
+const BODY = "'Manrope', sans-serif";
 
 const SOCIAL_LINKS = [
-  {
-    name: "Twitter / X",
-    href: "https://x.com/Tanzeelgfx",
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Facebook",
-    href: "https://www.facebook.com/Tanzeelgfx",
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Instagram",
-    href: "https://www.instagram.com/tanzeelgfx/",
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
-      </svg>
-    ),
-  },
-  {
-    name: "LinkedIn",
-    href: "https://www.linkedin.com/in/tanzeelgfx/",
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Pinterest",
-    href: "https://www.pinterest.com/tanzeelgfx/",
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-        <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 01.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12.017 24c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641 0 12.017 0z" />
-      </svg>
-    ),
-  },
+  { name: "X", href: "https://x.com/Tanzeelgfx" },
+  { name: "Instagram", href: "https://www.instagram.com/tanzeelgfx/" },
+  { name: "Facebook", href: "https://www.facebook.com/Tanzeelgfx" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/tanzeelgfx/" },
+  { name: "Pinterest", href: "https://www.pinterest.com/tanzeelgfx/" },
 ];
 
 export function FooterSection() {
+  const reduce = useReducedMotion();
+
   return (
     <footer
-      className="w-full px-4 md:px-8 pb-8 pt-10"
-      style={{ backgroundColor: "#FFFFFF", fontFamily: "'Bricolage Grotesque', sans-serif" }}
+      className="w-full px-6 md:px-12 pt-14 pb-10"
+      style={{ backgroundColor: CREAM, fontFamily: BODY }}
     >
-      <div className="w-full max-w-[1100px] mx-auto">
-        {/* Divider */}
-        <motion.div
-          className="w-full h-px mb-8"
-          style={{ backgroundColor: "rgba(26,26,26,0.12)" }}
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true }}
-          transition={{ ...bounce, delay: 0.1 }}
-        />
-
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div
+        className="w-full max-w-[1100px] mx-auto"
+        style={{ borderTop: `1px solid ${HAIRLINE}`, paddingTop: "2.5rem" }}
+      >
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
           {/* Brand */}
           <motion.div
-            className="flex flex-col gap-1"
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ ...bounce, delay: 0.2 }}
+            className="flex flex-col gap-1.5"
+            {...reveal(0, 18)}
           >
             <span
-              className="text-[22px] tracking-[-0.01em] leading-[1]"
               style={{
-                fontFamily: "'Bricolage Grotesque', sans-serif",
-                fontWeight: 800,
-                color: "#1A1A1A",
+                fontFamily: DISPLAY,
+                fontWeight: 400,
+                fontSize: "1.4rem",
+                lineHeight: 1,
+                color: BROWN,
               }}
             >
-              <span style={{ color: "#1A1A1A" }}>Tanzeel</span>
-              <span style={{ color: "#0279BB" }}>gfx</span>
+              Tanzeelgfx
             </span>
-            <span
-              className="text-[12px] md:text-[13px]"
-              style={{ color: "rgba(26,26,26,0.6)" }}
-            >
-              © 2026 All rights reserved.
+            <span className="text-[0.82rem]" style={{ color: INK_DIM }}>
+              YouTube thumbnail design
             </span>
           </motion.div>
 
-          {/* Social icons */}
-          <div className="flex items-center gap-3">
-            {SOCIAL_LINKS.map((link, i) => (
-              <motion.a
+          {/* Socials: text links, not icon blobs */}
+          <motion.nav
+            aria-label="Social links"
+            className="flex flex-wrap items-center gap-x-6 gap-y-3"
+            {...reveal(0.08, 18)}
+          >
+            {SOCIAL_LINKS.map((link) => (
+              <a
                 key={link.name}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={link.name}
-                className="w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300"
+                className="text-[0.88rem] transition-opacity"
                 style={{
-                  backgroundColor: "#F4F4F4",
-                  color: "#1A1A1A",
-                  border: "1px solid rgba(26,26,26,0.1)",
+                  color: BROWN,
+                  fontFamily: BODY,
+                  fontWeight: 500,
                 }}
-                onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => {
-                  e.currentTarget.style.backgroundColor = "#0279BB";
-                  e.currentTarget.style.color = "#FFFFFF";
-                }}
-                onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => {
-                  e.currentTarget.style.backgroundColor = "#F4F4F4";
-                  e.currentTarget.style.color = "#1A1A1A";
-                }}
-                initial={{ opacity: 0, y: 20, scale: 0.7 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ ...bounce, delay: 0.2 + i * 0.08 }}
-                whileHover={{ y: -4, scale: 1.15 }}
-                whileTap={{ scale: 0.9 }}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.55")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
               >
-                {link.icon}
-              </motion.a>
+                {link.name}
+              </a>
             ))}
-          </div>
+          </motion.nav>
+        </div>
+
+        <div
+          className="mt-10 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[0.78rem]"
+          style={{ borderTop: `1px solid ${HAIRLINE}`, color: INK_DIM }}
+        >
+          <span>&copy; 2026 Tanzeelgfx</span>
+          <span>Built for creators who need the click</span>
         </div>
       </div>
     </footer>

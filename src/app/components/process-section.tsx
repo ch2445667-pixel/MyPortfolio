@@ -1,171 +1,119 @@
-import { useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { useParallax } from "../use-parallax";
+import { EASE, SPRING, reveal, STILL } from "../motion";
 
-const bounce = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
+const SURFACE = "#E5E1D4";
+const INK = "#3F1C1A";
+const INK_DIM = "rgba(63,28,26,0.7)";
+const HAIRLINE = "rgba(63,28,26,0.14)";
+const DISPLAY = "'Coconat', sans-serif";
+const BODY = "'Manrope', sans-serif";
 
 const STEPS = [
   {
     number: "01",
     title: "Discovery",
-    description: [
-      "You share your video topic, channel niche, and target audience.",
-      "I dig into what's already performing in your space to find the winning angle.",
-    ],
+    description:
+      "You share the video topic, your channel niche, and who you are trying to reach. I start there, not in a template.",
   },
   {
     number: "02",
-    title: "Research & Strategy",
-    description: [
-      "I analyze your top competitors' thumbnails, identify CTR patterns,",
-      "and map out the exact visual strategy that will make yours stand out.",
-    ],
+    title: "Research",
+    description:
+      "I break down the thumbnails already winning in your space, identify the patterns behind them, and choose the angle for yours.",
   },
   {
     number: "03",
     title: "Design",
-    description: [
-      "I build the thumbnail using bold contrast, magnetic focal points,",
-      "and scroll-stopping text, every element placed with purpose.",
-    ],
+    description:
+      "Bold contrast, one clear focal point, and text that survives being read at phone size. Every element earns its place.",
   },
   {
     number: "04",
     title: "Delivery",
-    description: [
-      "You receive the final high-res file within 24 hours, ready to upload.",
-      "Source files included, no extra charge.",
-    ],
+    description:
+      "Final high-resolution files within 24 hours, ready to upload, with source files included at no extra cost.",
   },
   {
     number: "05",
-    title: "Revisions & Support",
-    description: [
-      "Not 100% happy? I revise until you are. Zero back-and-forth stress.",
-      "Your satisfaction is the only finish line.",
-    ],
+    title: "Refinement",
+    description:
+      "Not convinced? I keep revising until you are. Your satisfaction is the only finish line I work to.",
   },
 ];
 
 export function ProcessSection() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(0);
+  const reduce = useReducedMotion();
+  const { ref, y } = useParallax(34, reduce);
 
   return (
     <section
       id="process"
-      className="w-full px-4 md:px-8 py-16 md:py-24"
-      style={{ backgroundColor: "#FFFFFF" }}
+      ref={ref}
+      className="w-full px-6 md:px-12 py-20 md:py-28"
+      style={{ backgroundColor: SURFACE, color: INK, fontFamily: BODY }}
     >
-      <div className="w-full max-w-[1100px] mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-12 md:mb-16">
-          <motion.div
-            className="flex-shrink-0"
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ ...bounce, delay: 0.1 }}
+      <motion.div className="w-full max-w-[1100px] mx-auto" style={{ y }}>
+        {/* Header: stacked */}
+        <div className="max-w-[46ch] mb-12 md:mb-16">
+          <motion.h2
+            style={{
+              fontFamily: DISPLAY,
+              fontWeight: 400,
+              fontSize: "clamp(1.9rem, 4.2vw, 3.2rem)",
+              lineHeight: 1.05,
+              color: INK,
+            }}
+            {...reveal(0)}
           >
-            <span
-              className="text-[13px] md:text-[14px] tracking-[0.08em] mb-3 block"
-              style={{ color: "#1A1A1A", fontFamily: "'Bricolage Grotesque', sans-serif" }}
-            >
-              How it works
-            </span>
-            <h2
-              className="tracking-[-0.02em] leading-[1.05]"
-              style={{
-                fontFamily: "'Bricolage Grotesque', sans-serif",
-                fontWeight: 800,
-                fontSize: "clamp(2rem, 5vw, 3.5rem)",
-                color: "#0279BB",
-              }}
-            >
-              <span className="block">Simple Process</span>
-              <span className="block">Serious Results</span>
-            </h2>
-          </motion.div>
+            A process you can actually follow
+          </motion.h2>
+
           <motion.p
-            className="max-w-[380px] text-[14px] md:text-[15px] leading-[1.7] md:pt-6"
-            style={{ color: "#1A1A1A" }}
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ ...bounce, delay: 0.2 }}
+            className="mt-5"
+            style={{ color: INK_DIM, fontSize: "clamp(0.92rem, 1.1vw, 1.02rem)", lineHeight: 1.65 }}
+            {...reveal(0.08)}
           >
-            <span>{`No back-and-forth chaos. No guessing games. I follow a tight 3-step process that gets your thumbnail done fast and done right.`}</span>
+            Five steps, the same way every time. You always know what happens
+            next and when it lands.
           </motion.p>
         </div>
 
-        {/* Steps */}
-        <div className="flex flex-col gap-3">
-          {STEPS.map((step, i) => {
-            const isHovered = hoveredIndex === i;
-
-            return (
-              <motion.div
-                key={step.number}
-                className="relative rounded-[16px] overflow-hidden cursor-pointer"
-                onMouseEnter={() => setHoveredIndex(i)}
-                onMouseLeave={() => setHoveredIndex(null)}
-                style={{ backgroundColor: "#1A1A1A" }}
-                animate={{
-                  backgroundColor: isHovered ? "#0279BB" : "#1A1A1A",
-                }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                initial={{ opacity: 0, y: 30, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, margin: "-40px" }}
-                whileHover={{ scale: 1.02 }}
+        {/* Steps: single hairline between rows, no double borders */}
+        <div className="flex flex-col">
+          {STEPS.map((step, i) => (
+            <motion.div
+              key={step.number}
+              className="group grid grid-cols-[auto_1fr] md:grid-cols-[auto_minmax(0,15ch)_1fr] gap-x-5 md:gap-x-10 gap-y-3 py-7 md:py-8"
+              style={{ borderTop: `1px solid ${HAIRLINE}` }}
+              {...reveal(i * 0.07, 20)}
+              whileHover={reduce ? undefined : { x: 6 }}
+              transition={{ ...SPRING, duration: undefined }}
+            >
+              <span
+                className="text-[13px] tabular-nums pt-1.5"
+                style={{ color: INK_DIM, fontFamily: BODY }}
               >
-                <div className="flex items-center px-5 md:px-8 py-5 md:py-6">
-                  {/* Orange accent line (visible when NOT hovered) */}
-                  <motion.div
-                    className="w-[4px] rounded-full self-stretch mr-5 md:mr-7 flex-shrink-0"
-                    animate={{
-                      backgroundColor: isHovered ? "rgba(255,255,255,0.4)" : "#FFFFFF",
-                    }}
-                    transition={{ duration: 0.35 }}
-                  />
+                {step.number}
+              </span>
 
-                  {/* Number */}
-                  <motion.span
-                    className="text-[32px] md:text-[42px] tracking-[-0.02em] mr-4 md:mr-6 flex-shrink-0"
-                    style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800 }}
-                    animate={{ color: "#FFFFFF" }}
-                    transition={{ duration: 0.35 }}
-                  >
-                    {step.number}
-                  </motion.span>
+              <h3
+                className="text-[1.1rem] md:text-[1.3rem] leading-tight"
+                style={{ fontFamily: DISPLAY, fontWeight: 400, color: INK }}
+              >
+                {step.title}
+              </h3>
 
-                  {/* Title */}
-                  <motion.span
-                    className="text-[16px] md:text-[20px] tracking-[-0.01em] flex-shrink-0"
-                    style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700 }}
-                    animate={{ color: "#FFFFFF" }}
-                    transition={{ duration: 0.35 }}
-                  >
-                    {step.title}
-                  </motion.span>
-
-                  {/* Description */}
-                  <motion.p
-                    className="hidden md:block ml-auto text-[13px] md:text-[14px] leading-[1.6] max-w-[420px] text-right"
-                    animate={{ color: "rgba(255,255,255,0.9)" }}
-                    transition={{ duration: 0.35 }}
-                  >{step.description.map((line, idx) => (<span key={idx}>{line} </span>))}</motion.p>
-                </div>
-
-                {/* Mobile description */}
-                <motion.p
-                  className="block md:hidden px-5 pb-4 text-[13px] leading-[1.6]"
-                  animate={{ color: "rgba(255,255,255,0.9)" }}
-                  transition={{ duration: 0.35 }}
-                >{step.description.map((line, idx) => (<span key={idx}>{line} </span>))}</motion.p>
-              </motion.div>
-            );
-          })}
+              <p
+                className="col-start-2 md:col-start-3 text-[14px] leading-[1.65] max-w-[54ch]"
+                style={{ color: INK_DIM }}
+              >
+                {step.description}
+              </p>
+            </motion.div>
+          ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

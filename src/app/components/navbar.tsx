@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
-import logoImg from "../../imports/nkkll.jpg";
+import logoImg from "../../assets/brand/pfp.jpg";
 
-const BRAND_BLUE = "#0279BB";
+const BROWN = "#3F1C1A";
+const CREAM = "#E5E1D4";
 const bounceTransition = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
 
 export function Navbar() {
@@ -28,10 +29,10 @@ export function Navbar() {
           padding: "10px 16px",
           width: "100%",
           maxWidth: "672px",
-          backgroundColor: BRAND_BLUE,
+          backgroundColor: CREAM,
           borderRadius: "999px",
-          boxShadow: "0 8px 32px rgba(2,121,187,0.22)",
-          fontFamily: "'Bricolage Grotesque', sans-serif",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+          fontFamily: "'Manrope', sans-serif",
         }}
         initial={{ opacity: 0, y: -30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -44,8 +45,14 @@ export function Navbar() {
         >
           <img
             src={logoImg}
-            alt="tanzeelgfx logo"
-            style={{ height: 44, width: 44, objectFit: "cover", borderRadius: "999px" }}
+            alt="Muhammad Tanzeel"
+            style={{
+              height: 44,
+              width: 44,
+              objectFit: "cover",
+              objectPosition: "50% 30%",
+              borderRadius: "999px",
+            }}
             draggable={false}
           />
         </a>
@@ -65,9 +72,9 @@ export function Navbar() {
           <li>
             <a
               href="#work"
-              style={{ color: "rgba(255,255,255,0.85)", textDecoration: "none" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
-              onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.85)")}
+              style={{ color: "rgba(63,28,26,0.72)", textDecoration: "none" }}
+              onMouseEnter={e => (e.currentTarget.style.color = BROWN)}
+              onMouseLeave={e => (e.currentTarget.style.color = "rgba(63,28,26,0.72)")}
             >
               Work
             </a>
@@ -75,9 +82,9 @@ export function Navbar() {
           <li>
             <a
               href="#process"
-              style={{ color: "rgba(255,255,255,0.85)", textDecoration: "none" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
-              onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.85)")}
+              style={{ color: "rgba(63,28,26,0.72)", textDecoration: "none" }}
+              onMouseEnter={e => (e.currentTarget.style.color = BROWN)}
+              onMouseLeave={e => (e.currentTarget.style.color = "rgba(63,28,26,0.72)")}
             >
               Process
             </a>
@@ -85,9 +92,9 @@ export function Navbar() {
           <li>
             <a
               href="#why"
-              style={{ color: "rgba(255,255,255,0.85)", textDecoration: "none" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
-              onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.85)")}
+              style={{ color: "rgba(63,28,26,0.72)", textDecoration: "none" }}
+              onMouseEnter={e => (e.currentTarget.style.color = BROWN)}
+              onMouseLeave={e => (e.currentTarget.style.color = "rgba(63,28,26,0.72)")}
             >
               Why
             </a>
@@ -95,9 +102,9 @@ export function Navbar() {
           <li>
             <a
               href="#contact"
-              style={{ color: "rgba(255,255,255,0.85)", textDecoration: "none" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
-              onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.85)")}
+              style={{ color: "rgba(63,28,26,0.72)", textDecoration: "none" }}
+              onMouseEnter={e => (e.currentTarget.style.color = BROWN)}
+              onMouseLeave={e => (e.currentTarget.style.color = "rgba(63,28,26,0.72)")}
             >
               Contact
             </a>
@@ -108,10 +115,10 @@ export function Navbar() {
         <a
           href="#contact"
           style={{
-            backgroundColor: "#ffffff",
-            color: BRAND_BLUE,
+            backgroundColor: BROWN,
+            color: CREAM,
             fontSize: "0.88rem",
-            fontWeight: 700,
+            fontWeight: 500,
             padding: "8px 20px",
             borderRadius: "999px",
             textDecoration: "none",

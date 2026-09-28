@@ -31,6 +31,15 @@ export default defineConfig({
     },
   },
 
+  server: {
+    watch: {
+      // Windows throws EBUSY when a watched file is briefly locked
+      // (open in an image editor, or being scanned). Polling avoids the crash.
+      usePolling: true,
+      interval: 300,
+    },
+  },
+
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })
