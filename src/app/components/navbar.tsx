@@ -13,11 +13,12 @@ const NAV_LINKS = [
 const SECTION_IDS = ["hero", ...NAV_LINKS.map((link) => link.id)] as const;
 
 /**
- * Top bar: a brown rounded-rectangle bar resting on a cream strip, with the
- * logo + wordmark on the left, section links across the middle and a cream
- * "Hire me" button on the right. It sits in normal flow at the top of the
- * page (not fixed or sticky), so it scrolls away with the page instead of
- * following the reader.
+ * Top bar: a compact cream rounded-rectangle bar resting on the brown hero
+ * (the header itself is transparent, so the hero colour runs to the top of
+ * the page). Logo + wordmark sit on the left, section links across the
+ * middle and a brown "Hire me" button on the right. It is positioned
+ * absolutely at the top of the page (not fixed or sticky), so it scrolls
+ * away with the hero instead of following the reader.
  */
 export function Navbar() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -110,21 +111,21 @@ export function Navbar() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="w-full bg-cream px-3 py-3 font-body sm:px-5 sm:py-4 md:px-6">
+    <header className="absolute inset-x-0 top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
       <div
         ref={headerRef}
-        className="navbar-bar on-dark mx-auto w-full max-w-[1200px] rounded-[16px] bg-brown text-cream sm:rounded-[18px] md:rounded-[20px]"
+        className="navbar-bar on-light mx-auto w-full max-w-[960px] rounded-[10px] bg-cream text-brown shadow-[0_12px_32px_rgba(23,9,8,0.28)] sm:rounded-[12px]"
       >
         <nav
           aria-label="Primary"
-          className="px-2.5 py-2 sm:px-3.5 sm:py-2.5 md:px-4 md:py-3"
+          className="px-2.5 py-2 sm:px-3 sm:py-2.5 md:px-3.5"
         >
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <a
               href="#hero"
               onClick={closeMenu}
               aria-label="Tanzeelgfx, back to top"
-              className="flex min-h-11 min-w-11 shrink-0 items-center gap-2 rounded-[10px] text-cream"
+              className="flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-[8px] text-brown sm:gap-2"
             >
               <img
                 src={logoImg}
@@ -132,14 +133,14 @@ export function Navbar() {
                 width={44}
                 height={44}
                 draggable={false}
-                className="h-10 w-10 rounded-[10px] object-cover object-[50%_30%] sm:h-11 sm:w-11 sm:rounded-[12px] md:h-12 md:w-12"
+                className="h-10 w-10 rounded-[8px] object-cover object-[50%_30%] sm:h-11 sm:w-11 sm:rounded-[10px]"
               />
-              <span className="hidden whitespace-nowrap font-display text-[1.15rem] leading-none text-cream min-[360px]:inline sm:text-[1.35rem] md:text-[1.5rem]">
+              <span className="hidden whitespace-nowrap font-display text-[1.1rem] leading-none text-brown min-[360px]:inline sm:text-[1.3rem]">
                 Tanzeelgfx
               </span>
             </a>
 
-            <ul className="hidden items-center gap-0.5 md:flex lg:gap-1.5">
+            <ul className="hidden items-center gap-0.5 md:flex lg:gap-1">
               {NAV_LINKS.map((link) => {
                 const isActive = activeSection === link.id;
                 return (
@@ -147,10 +148,10 @@ export function Navbar() {
                     <a
                       href={`#${link.id}`}
                       aria-current={isActive ? "location" : undefined}
-                      className={`inline-flex min-h-11 items-center rounded-[10px] px-3 text-[0.92rem] font-medium transition-colors lg:px-4 lg:text-[0.95rem] ${
+                      className={`inline-flex min-h-11 items-center rounded-[8px] px-3 text-[0.9rem] font-medium transition-colors lg:px-3.5 lg:text-[0.92rem] ${
                         isActive
-                          ? "text-cream underline decoration-cream/70 decoration-2 underline-offset-[9px]"
-                          : "text-cream-muted hover:bg-cream/10 hover:text-cream"
+                          ? "text-brown underline decoration-brown/60 decoration-2 underline-offset-[9px]"
+                          : "text-ink-muted hover:bg-brown/5 hover:text-brown"
                       }`}
                     >
                       {link.label}
@@ -164,7 +165,7 @@ export function Navbar() {
               <a
                 href="#contact"
                 onClick={closeMenu}
-                className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] bg-cream px-3.5 text-[0.85rem] font-semibold text-brown transition-colors hover:bg-[#f2eee4] sm:min-h-12 sm:gap-2 sm:px-5 sm:text-[0.95rem]"
+                className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-brown px-3.5 text-[0.85rem] font-semibold text-cream transition-colors hover:bg-[#572825] sm:gap-2 sm:px-5 sm:text-[0.9rem]"
               >
                 Hire me
                 <ArrowRight
@@ -180,7 +181,7 @@ export function Navbar() {
                 aria-expanded={menuOpen}
                 aria-controls="mobile-menu"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-line-cream-strong text-cream transition-colors hover:bg-cream hover:text-brown md:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-line-dark-strong text-brown transition-colors hover:bg-brown hover:text-cream md:hidden"
               >
                 {menuOpen ? (
                   <X className="h-5 w-5" aria-hidden />
@@ -193,7 +194,7 @@ export function Navbar() {
 
           <div
             id="mobile-menu"
-            className={`${menuOpen ? "block" : "hidden"} mt-2.5 border-t border-line-cream pt-2.5 md:hidden`}
+            className={`${menuOpen ? "block" : "hidden"} mt-2.5 border-t border-line-dark pt-2.5 md:hidden`}
           >
             <ul className="flex flex-col gap-1">
               {NAV_LINKS.map((link) => {
@@ -204,10 +205,10 @@ export function Navbar() {
                       href={`#${link.id}`}
                       onClick={closeMenu}
                       aria-current={isActive ? "location" : undefined}
-                      className={`flex min-h-12 items-center rounded-[12px] px-4 text-[0.98rem] font-medium transition-colors ${
+                      className={`flex min-h-12 items-center rounded-[10px] px-4 text-[0.98rem] font-medium transition-colors ${
                         isActive
-                          ? "bg-cream/10 text-cream"
-                          : "text-cream-muted hover:bg-cream/10 hover:text-cream"
+                          ? "bg-brown text-cream"
+                          : "text-ink-muted hover:bg-brown/5 hover:text-brown"
                       }`}
                     >
                       {link.label}

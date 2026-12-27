@@ -169,22 +169,23 @@
       .sf-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
       .sf-note { margin: 0; padding: 12px 20px; background: #E5E1D4; color: #3F1C1A; text-align: center; font-size: 0.9rem; }
       .sf-note a { font-weight: 700; }
-      .sf-header { padding: 12px 0; background: #E5E1D4; }
-      .sf-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 10px 12px; border-radius: 16px; background: #3F1C1A; color: #E5E1D4; }
-      .sf-brand { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-family: Coconat, Manrope, system-ui, sans-serif; font-size: 1.25rem; line-height: 1; color: #E5E1D4; text-decoration: none; }
-      .sf-brand img { display: block; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; object-position: 50% 30%; }
-      .sf-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: rgba(229, 225, 212, 0.74); font-size: 0.9rem; font-weight: 500; text-decoration: none; }
-      .sf-nav a:hover { color: #E5E1D4; }
-      .sf-nav .sf-brand { color: #E5E1D4; font-weight: 400; }
-      .sf-nav .sf-cta { padding: 0 16px; border-radius: 12px; background: #E5E1D4; color: #3F1C1A; font-weight: 700; }
-      .sf-nav .sf-cta:hover { background: #f2eee4; color: #3F1C1A; }
-      .sf-nav a:focus-visible { outline: 2px solid #E5E1D4; outline-offset: 3px; }
+      .sf-header { padding: 12px 0 0; background: transparent; }
+      .sf-nav-wrap { max-width: 1000px; }
+      .sf-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 10px 12px; border-radius: 10px; background: #E5E1D4; color: #3F1C1A; box-shadow: 0 12px 32px rgba(23, 9, 8, 0.28); }
+      .sf-brand { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-family: Coconat, Manrope, system-ui, sans-serif; font-size: 1.2rem; line-height: 1; color: #3F1C1A; text-decoration: none; }
+      .sf-brand img { display: block; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; object-position: 50% 30%; }
+      .sf-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: rgba(63, 28, 26, 0.76); font-size: 0.9rem; font-weight: 500; text-decoration: none; }
+      .sf-nav a:hover { color: #3F1C1A; }
+      .sf-nav .sf-brand { color: #3F1C1A; font-weight: 400; }
+      .sf-nav .sf-cta { padding: 0 16px; border-radius: 8px; background: #3F1C1A; color: #E5E1D4; font-weight: 700; }
+      .sf-nav .sf-cta:hover { background: #572825; color: #E5E1D4; }
+      .sf-nav a:focus-visible { outline: 2px solid #3F1C1A; outline-offset: 3px; }
       .sf h1, .sf h2, .sf h3 { margin: 0; font-family: Coconat, Manrope, system-ui, sans-serif; font-weight: 400; line-height: 1.08; }
       .sf h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
       .sf h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); }
       .sf h3 { font-size: 1.3rem; line-height: 1.2; }
       .sf p { margin: 14px 0 0; }
-      .sf-hero { padding: 48px 0 56px; text-align: center; }
+      .sf-hero { padding: 28px 0 56px; text-align: center; }
       .sf-lead { max-width: 56ch; margin: 18px auto 0; font-size: 1.05rem; opacity: 0.88; }
       .sf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
       .sf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; text-decoration: none; }
@@ -231,7 +232,7 @@
       @media (max-width: 640px) {
         .sf-section { padding: 56px 0; }
         .sf-card { padding: 24px; }
-        .sf-hero { padding: 40px 0 48px; }
+        .sf-hero { padding: 24px 0 48px; }
         .sf-footer-cta { padding-top: 56px; padding-bottom: 44px; }
       }
     </style>
@@ -263,7 +264,7 @@
         </noscript>
 
         <header class="sf-header">
-          <div class="sf-wrap">
+          <div class="sf-wrap sf-nav-wrap">
             <nav class="sf-nav" aria-label="Primary">
               <a class="sf-brand" href="#hero">
                 <img src="/src/assets/brand/pfp.jpg" width="40" height="40" alt="" />

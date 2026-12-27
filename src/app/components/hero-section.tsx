@@ -62,7 +62,7 @@ export function HeroSection() {
       aria-labelledby="hero-heading"
       className="on-dark relative w-full overflow-hidden bg-brown font-body text-cream"
     >
-      <div className="mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-12 text-center sm:px-6 sm:pt-14 md:pb-10 md:pt-16">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-24 text-center sm:px-6 sm:pt-28 md:pb-10 md:pt-32">
         <h1
           id="hero-heading"
           className="max-w-[15ch] text-balance font-display text-[clamp(2.35rem,6.2vw,4.4rem)] font-normal leading-[1.03] tracking-normal text-cream"

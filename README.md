@@ -16,9 +16,11 @@ This project uses **pnpm** (pinned via the `packageManager` field).
 
 - `src/app/App.tsx` is the page shell: skip link, navbar, `main` with the
   Hero, Work, Process, Why and FAQ sections, then the footer. The navbar is a
-  brown rounded-rectangle bar on a cream strip (logo + wordmark, section
-  links, cream "Hire me" button). It sits in normal page flow at the top, not
-  fixed or sticky, so it scrolls out of view instead of following the reader.
+  compact cream rounded-rectangle bar (logo + wordmark, section links, brown
+  "Hire me" button) positioned over the top of the brown hero, with a
+  transparent header so the hero colour runs to the top of the page. It is
+  absolutely positioned, not fixed or sticky, so it scrolls out of view with
+  the hero instead of following the reader.
   The footer is the closing CTA on cream with a brown bottom bar holding the
   social links and legal row, and it carries `id="contact"`, so the navbar
   "Contact" link and the Work banner CTA scroll to it.
@@ -56,8 +58,9 @@ This project uses **pnpm** (pinned via the `packageManager` field).
 
 `index.html` contains a text-first fallback inside `#root` so crawlers and
 visitors without JavaScript still get the page copy, landmarks, section ids
-and contact links. The header repeats the brown rounded-rectangle navbar
-(logo, section links, "Hire me") on a cream strip without a fixed position.
+and contact links. The header repeats the compact cream rounded-rectangle
+navbar over the brown hero (logo, section links, brown "Hire me" button)
+without a fixed position.
 Work shows the same 16 thumbnails as plain images, and the
 footer repeats the closing CTA on cream (two contact buttons) with a brown
 bottom bar for the social links and legal row, as the `#contact` target. React
