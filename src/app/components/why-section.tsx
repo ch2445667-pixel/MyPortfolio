@@ -1,180 +1,157 @@
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { useParallax } from "../use-parallax";
-import { EASE, SPRING, reveal, STILL } from "../motion";
 
-const BG = "#3F1C1A";
 const CREAM = "#E5E1D4";
-const CREAM_DIM = "rgba(229,225,212,0.65)";
-const HAIRLINE = "rgba(229,225,212,0.14)";
+const BROWN = "#3F1C1A";
+const INK = "#3F1C1A";
+const INK_DIM = "rgba(63,28,26,0.7)";
+const HAIRLINE = "rgba(63,28,26,0.14)";
+const FONT = "'Manrope', sans-serif";
 const DISPLAY = "'Coconat', sans-serif";
-const BODY = "'Manrope', sans-serif";
 
-const STATS = [
-  { value: "90%", label: "of top-performing videos use custom thumbnails" },
-  { value: "2s", label: "to grab a viewer's attention before they scroll" },
-  { value: "10x", label: "more clicks with a high-CTR thumbnail" },
-];
+const bounce = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
 
 const REASONS = [
   {
-    title: "A strategist, not just a designer",
-    body: "I research competitor thumbnails before I design, so the concept is built on what already gets clicked in your niche rather than on what looks nice.",
+    number: "01",
+    title: "Strategy before design",
+    description:
+      "I study what's already working in your niche before I open the design software. Every thumbnail starts with a plan, not a guess.",
   },
   {
-    title: "Fast without cutting corners",
-    body: "Twenty-four hour delivery instead of a week of back and forth. The work is thorough, it just does not need a fortnight to land.",
+    number: "02",
+    title: "Built around your channel",
+    description:
+      "No templates. Each thumbnail fits your brand, your audience, and your style, so your channel looks consistent and stands out.",
   },
   {
-    title: "Revisions until it is right",
-    body: "No final-answer pressure and no extra fees for changes. If it is not landing yet, we keep going until it does.",
+    number: "03",
+    title: "Revisions until it's right",
+    description:
+      "No pressure to accept a \"final\" version and no extra fees for changes. We keep going until you love it.",
   },
   {
-    title: "Source files included",
-    body: "Most freelancers keep the layered files. You get them, so you own the asset and can reuse it wherever you need.",
+    number: "04",
+    title: "Clear, honest communication",
+    description:
+      "You always know where your project stands. If something won't work, I'll tell you and suggest a better option.",
   },
 ];
 
 export function WhySection() {
-  const reduce = useReducedMotion();
-  const { ref, y } = useParallax(36, reduce);
+  const { ref, y } = useParallax(42);
+
+  // Backdrop word drifts against the scroll for depth.
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const backdropY = useSpring(useTransform(scrollYProgress, [0, 1], [70, -70]), {
+    stiffness: 80,
+    damping: 25,
+  });
 
   return (
     <section
       id="why"
       ref={ref}
-      className="w-full px-6 md:px-12 py-20 md:py-28"
-      style={{ backgroundColor: BG, color: CREAM, fontFamily: BODY }}
+      className="relative w-full px-6 md:px-12 pt-14 md:pt-20 pb-14 md:pb-20 overflow-hidden"
+      style={{ backgroundColor: CREAM, fontFamily: FONT, color: INK }}
     >
-      <motion.div className="w-full max-w-[1100px] mx-auto" style={{ y }}>
+      {/* Oversized backdrop word */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none select-none absolute top-8 left-1/2 whitespace-nowrap"
+        style={{
+          x: "-50%",
+          y: backdropY,
+          fontFamily: DISPLAY,
+          fontWeight: 400,
+          fontSize: "clamp(6rem, 24vw, 19rem)",
+          lineHeight: 1,
+          color: "transparent",
+          WebkitTextStroke: `1.5px rgba(63,28,26,0.18)`,
+        }}
+      >
+        WHY
+      </motion.div>
+
+      <motion.div className="relative w-full max-w-[1100px] mx-auto" style={{ y }}>
         {/* Header: stacked, one message */}
-        <div className="max-w-[46ch] mb-14 md:mb-20">
+        <div className="max-w-[560px] mb-10 md:mb-12">
           <motion.h2
             style={{
               fontFamily: DISPLAY,
               fontWeight: 400,
-              fontSize: "clamp(1.9rem, 4.2vw, 3.2rem)",
+              fontSize: "clamp(1.9rem, 4.4vw, 3.1rem)",
               lineHeight: 1.05,
-              color: CREAM,
+              color: INK,
             }}
-            {...reveal(0)}
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ ...bounce, delay: 0.1 }}
           >
-            Why work with me
+            Why creators keep coming back
           </motion.h2>
 
           <motion.p
-            className="mt-5"
-            style={{ color: CREAM_DIM, fontSize: "clamp(0.92rem, 1.1vw, 1.02rem)", lineHeight: 1.65 }}
-            {...reveal(0.08)}
+            className="mt-5 text-[14px] md:text-[15px] leading-[1.7]"
+            style={{ color: INK_DIM, fontFamily: FONT }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ ...bounce, delay: 0.2 }}
           >
-            I treat every thumbnail like a mini ad, because that is exactly
-            what it is. The brief, the strategy and the design all get that
-            same attention.
+            I design every thumbnail like a mini ad with one job, making the
+            right viewer stop and click. Here&apos;s how I make that happen.
           </motion.p>
         </div>
 
-        {/* Stats: no card boxes, hairline separated */}
-        <div
-          className="grid grid-cols-1 sm:grid-cols-3 gap-y-8 sm:gap-y-0 mb-16 md:mb-24"
-          style={{ borderTop: `1px solid ${HAIRLINE}`, borderBottom: `1px solid ${HAIRLINE}` }}
-        >
-          {STATS.map((stat, i) => (
-            <motion.div
-              key={stat.value}
-              className="py-7 sm:py-9 sm:px-7 sm:first:pl-0 sm:border-l sm:first:border-l-0"
-              style={{ borderColor: HAIRLINE }}
-              {...reveal(i * 0.08, 18)}
-            >
-              <span
-                className="block mb-2"
-                style={{
-                  fontFamily: DISPLAY,
-                  fontWeight: 400,
-                  fontSize: "clamp(1.9rem, 3.4vw, 2.7rem)",
-                  lineHeight: 1,
-                  color: CREAM,
-                }}
-              >
-                {stat.value}
-              </span>
-              <span className="block text-[0.9rem] leading-[1.5]" style={{ color: CREAM_DIM }}>
-                {stat.label}
-              </span>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Reasons: 2x2 grid, no decorative numbering */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+        {/* Reasons: open 2x2 grid, hairline tops */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 md:gap-y-12">
           {REASONS.map((reason, i) => (
             <motion.div
-              key={reason.title}
-              className="flex flex-col gap-3"
-              {...reveal((i % 2) * 0.08 + Math.floor(i / 2) * 0.06, 24)}
+              key={reason.number}
+              className="flex flex-col gap-3 pt-7"
+              style={{ borderTop: `1px solid ${HAIRLINE}` }}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ ...bounce, delay: 0.08 + (i % 2) * 0.08 + Math.floor(i / 2) * 0.06 }}
+              whileHover={{ x: 6 }}
             >
+              <span
+                className="text-[13px] tabular-nums tracking-[0.16em]"
+                style={{ color: INK_DIM, fontFamily: FONT, fontWeight: 600 }}
+              >
+                {reason.number}
+              </span>
               <h3
                 style={{
                   fontFamily: DISPLAY,
                   fontWeight: 400,
                   fontSize: "clamp(1.15rem, 1.7vw, 1.45rem)",
                   lineHeight: 1.2,
-                  color: CREAM,
+                  color: INK,
                 }}
               >
                 {reason.title}
               </h3>
-              <p className="text-[14px] leading-[1.7] max-w-[46ch]" style={{ color: CREAM_DIM }}>
-                {reason.body}
+              <p
+                className="text-[13.5px] md:text-[14px] leading-[1.7] max-w-[44ch]"
+                style={{ color: INK_DIM }}
+              >
+                {reason.description}
               </p>
             </motion.div>
           ))}
         </div>
-
-        {/* Lead magnet: the one inverted block on the page */}
-        <motion.div
-          className="mt-16 md:mt-24 rounded-2xl p-7 md:p-10 flex flex-col gap-5"
-          style={{ backgroundColor: CREAM, color: BG }}
-          {...reveal(0, 30)}
-        >
-          <h3
-            style={{
-              fontFamily: DISPLAY,
-              fontWeight: 400,
-              fontSize: "clamp(1.4rem, 2.6vw, 2rem)",
-              lineHeight: 1.12,
-              maxWidth: "20em",
-            }}
-          >
-            Send me a topic you are unsure about
-          </h3>
-
-          <p
-            className="text-[15px] leading-[1.65] max-w-[52ch]"
-            style={{ color: "rgba(63,28,26,0.75)" }}
-          >
-            I will read the video, find the angle that makes people stop, and
-            build the thumbnail around it. Free, and no strings attached.
-          </p>
-
-          <div>
-            <motion.a
-              href="#contact"
-              className="inline-flex items-center gap-2 px-7 py-3 rounded-full"
-              style={{
-                backgroundColor: BG,
-                color: CREAM,
-                fontWeight: 500,
-                fontSize: "0.95rem",
-              }}
-              whileHover={reduce ? undefined : { scale: 1.04, gap: "0.7rem" }}
-              whileTap={reduce ? undefined : { scale: 0.97 }}
-              transition={SPRING}
-            >
-              Get a free thumbnail idea
-              <ArrowRight className="w-4 h-4" />
-            </motion.a>
-          </div>
-        </motion.div>
       </motion.div>
     </section>
   );

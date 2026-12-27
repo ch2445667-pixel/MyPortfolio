@@ -3,19 +3,8 @@
 @import './theme.css';
 
 ::selection {
-  background-color: #E5E1D4;
-  color: #3F1C1A;
-}
-
-/* Subtle film grain. Fixed + pointer-events-none only, so the grain never
-   repaints while scrolling (that would wreck mobile frame rate). */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-color: #3F1C1A;
+  color: #E5E1D4;
 }
 
 /* Thumbnail marquee (hero) */
@@ -30,40 +19,20 @@
 }
 
 .animate-marquee-left {
-  animation: marquee-left 38s linear infinite;
+  animation: marquee-left 30s linear infinite;
 }
 
 .animate-marquee-right {
-  animation: marquee-right 42s linear infinite;
+  animation: marquee-right 34s linear infinite;
 }
 
 .marquee-mask {
-  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
 /* Each row pauses independently, so hovering one row leaves the other moving */
 .marquee-row:hover .animate-marquee-left,
 .marquee-row:hover .animate-marquee-right {
   animation-play-state: paused;
-}
-
-/* Reduced motion: every loop, drift and parallax collapses to static.
-   Reveals are handled in JS via Motion's useReducedMotion. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-left,
-  .animate-marquee-right {
-    animation: none !important;
-  }
-
-  .marquee-row:hover .animate-marquee-left,
-  .marquee-row:hover .animate-marquee-right {
-    animation-play-state: running;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-  }
 }

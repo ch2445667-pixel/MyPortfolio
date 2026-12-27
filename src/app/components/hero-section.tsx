@@ -1,7 +1,7 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Navbar } from "./navbar";
 import { useParallax } from "../use-parallax";
-import { MARQUEE_ROW_ONE, MARQUEE_ROW_TWO } from "../thumbnails";
+import { THUMBNAIL_ITEMS } from "../thumbnails";
 
 const BROWN = "#3F1C1A";
 const CREAM = "#E5E1D4";
@@ -10,28 +10,38 @@ const CREAM_FAINT = "rgba(229,225,212,0.16)";
 const DISPLAY = "'Coconat', sans-serif";
 const BODY = "'Manrope', sans-serif";
 
-/* Reveals use a single refined ease-out curve. Springs are reserved for
-   physical, interactive feedback so the page never feels "boingy". */
-const EASE = [0.16, 1, 0.3, 1] as const;
-const SPRING = { type: "spring", stiffness: 320, damping: 24, mass: 0.7 } as const;
+const bounce = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
 
-const ROW_ONE = MARQUEE_ROW_ONE;
-const ROW_TWO = MARQUEE_ROW_TWO;
+// Interleaved so the two marquee rows never show adjacent pieces side by side.
+const ROW_ONE = THUMBNAIL_ITEMS.filter((_, i) => i % 2 === 0);
+const ROW_TWO = THUMBNAIL_ITEMS.filter((_, i) => i % 2 === 1);
 
-function MarqueeRow({ images, reverse = false }: { images: string[]; reverse?: boolean }) {
-  const doubled = [...images, ...images];
+const STATS = [
+  { value: "200+", label: "Thumbnails designed" },
+  { value: "A/B", label: "Testing included" },
+  { value: "10+", label: "Satisfied clients" },
+];
+
+function MarqueeRow({
+  items,
+  reverse = false,
+}: {
+  items: Array<{ src: string; alt: string }>;
+  reverse?: boolean;
+}) {
+  const doubled = [...items, ...items];
   return (
-    <div className="marquee-row flex w-max gap-3">
-      <div className={`flex w-max gap-3 ${reverse ? "animate-marquee-right" : "animate-marquee-left"}`}>
-        {doubled.map((src, i) => (
+    <div className="marquee-row flex w-max gap-2.5 md:gap-3 pr-2.5 md:pr-3">
+      <div className={`flex w-max gap-2.5 md:gap-3 ${reverse ? "animate-marquee-right" : "animate-marquee-left"}`}>
+        {doubled.map((item, i) => (
           <div
-            key={`${src}-${i}`}
-            className="w-52 md:w-64 shrink-0 overflow-hidden rounded-lg"
+            key={`${item.src}-${i}`}
+            className="w-56 md:w-72 shrink-0 overflow-hidden rounded-md md:rounded-lg"
             style={{ aspectRatio: "16 / 9", border: `1px solid ${CREAM_FAINT}` }}
           >
             <img
-              src={src}
-              alt={`YouTube thumbnail sample ${(i % images.length) + 1}`}
+              src={item.src}
+              alt={item.alt}
               className="w-full h-full object-cover"
               draggable={false}
               loading="lazy"
@@ -44,17 +54,7 @@ function MarqueeRow({ images, reverse = false }: { images: string[]; reverse?: b
 }
 
 export function HeroSection() {
-  const reduce = useReducedMotion();
-  const { ref, y } = useParallax(48, reduce);
-
-  const reveal = (delay: number) =>
-    reduce
-      ? { initial: false as const, animate: {}, transition: { duration: 0 } }
-      : {
-          initial: { opacity: 0, y: 28 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.85, delay, ease: EASE },
-        };
+  const { ref, y } = useParallax(70);
 
   return (
     <div
@@ -64,7 +64,10 @@ export function HeroSection() {
     >
       <Navbar />
 
-      <div className="relative flex flex-col items-center px-6 pt-24 md:pt-28 pb-0 text-center">
+      <motion.div
+        className="relative flex flex-col items-center px-6 pt-36 md:pt-40 pb-0 text-center"
+        style={{ y }}
+      >
         {/* Headline */}
         <motion.h1
           className="max-w-[15ch]"
@@ -76,27 +79,67 @@ export function HeroSection() {
             letterSpacing: "0",
             color: CREAM,
           }}
-          {...reveal(0.05)}
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...bounce, delay: 0.2 }}
         >
           Your videos deserve to be clicked.
         </motion.h1>
-      </div>
 
-      {/* Thumbnail marquee, bleeding off the bottom edge */}
+        {/* Stats */}
+        <motion.div
+          className="flex items-stretch justify-center gap-8 md:gap-14 mt-10 md:mt-12"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...bounce, delay: 0.65 }}
+        >
+          {STATS.map((stat, i) => (
+            <div key={stat.label} className="flex items-stretch gap-8 md:gap-14">
+              {i > 0 && (
+                <div
+                  aria-hidden
+                  className="w-px self-stretch"
+                  style={{ backgroundColor: CREAM_FAINT }}
+                />
+              )}
+              <div className="flex flex-col items-center gap-1.5">
+                <span
+                  style={{
+                    fontFamily: DISPLAY,
+                    fontWeight: 400,
+                    fontSize: "clamp(1.5rem, 3vw, 2.1rem)",
+                    lineHeight: 1,
+                    color: CREAM,
+                  }}
+                >
+                  {stat.value}
+                </span>
+                <span
+                  style={{
+                    color: CREAM_DIM,
+                    fontFamily: BODY,
+                    fontWeight: 500,
+                    fontSize: "0.78rem",
+                  }}
+                >
+                  {stat.label}
+                </span>
+              </div>
+            </div>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* Thumbnail marquee */}
       <motion.div
-        className="marquee-mask relative w-screen max-w-[100vw] mt-14 md:mt-20 pb-10 md:pb-14"
-        {...(reduce
-          ? { initial: false as const, animate: {}, transition: { duration: 0 } }
-          : {
-              initial: { opacity: 0, y: 40 },
-              animate: { opacity: 1, y: 0 },
-              transition: { duration: 1, delay: 0.36, ease: EASE },
-            })}
-        style={{ y: reduce ? 0 : y }}
+        className="marquee-mask relative w-screen max-w-[100vw] mt-12 md:mt-16 pb-14 md:pb-20"
+        initial={{ opacity: 0, y: 60 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...bounce, delay: 0.7 }}
       >
-        <div className="flex flex-col gap-3 overflow-hidden">
-          <MarqueeRow images={ROW_ONE} />
-          <MarqueeRow images={ROW_TWO} reverse />
+        <div className="flex flex-col gap-3 md:gap-3.5 overflow-hidden">
+          <MarqueeRow items={ROW_ONE} />
+          <MarqueeRow items={ROW_TWO} reverse />
         </div>
       </motion.div>
     </div>

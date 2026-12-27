@@ -30,9 +30,7 @@
   --chart-3: #3F1C1A;
   --chart-4: #E5E1D4;
   --chart-5: #3F1C1A;
-  --radius: 1rem;
-  --radius-card: 1rem;
-  --radius-thumb: 0.5rem;
+  --radius: 0.625rem;
   --sidebar: #3F1C1A;
   --sidebar-foreground: #E5E1D4;
   --sidebar-primary: #3F1C1A;
@@ -111,8 +109,6 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --radius-card: var(--radius-card);
-  --radius-thumb: var(--radius-thumb);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -131,28 +127,10 @@
   html {
     font-size: var(--font-size);
     font-family: var(--font-body);
-    /* dvh avoids the mobile address-bar layout jump that 100vh causes */
-    -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-background text-foreground;
-    min-height: 100dvh;
-    margin: 0;
-  }
-
-  #root {
-    min-height: 100dvh;
-  }
-
-  /* Many controls here are custom, so make keyboard focus visible. */
-  :focus-visible {
-    outline: 2px solid #E5E1D4;
-    outline-offset: 3px;
-  }
-
-  img {
-    -webkit-user-drag: none;
   }
 
   /**
