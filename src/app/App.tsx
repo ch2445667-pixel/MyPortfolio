@@ -5,7 +5,6 @@ import { PortfolioSection } from "./components/portfolio-section";
 import { ProcessSection } from "./components/process-section";
 import { WhySection } from "./components/why-section";
 import { FaqSection } from "./components/faq-section";
-import { ContactSection } from "./components/contact-section";
 import { FooterSection } from "./components/footer-section";
 import { ErrorBoundary } from "./components/error-boundary";
 
@@ -35,9 +34,6 @@ export default function App() {
         </ErrorBoundary>
         <ErrorBoundary>
           <FaqSection />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <ContactSection />
         </ErrorBoundary>
       </main>
 

@@ -15,11 +15,15 @@ This project uses **pnpm** (pinned via the `packageManager` field).
 ## Content and structure
 
 - `src/app/App.tsx` is the page shell: skip link, fixed navbar, `main` with
-  Hero, Work, Process, Why, FAQ and Contact sections, then the footer.
+  the Hero, Work, Process, Why and FAQ sections, then the footer. The footer
+  is the closing CTA and also carries `id="contact"`, so the navbar "Contact"
+  link and the Work banner CTA scroll to it.
 - `src/app/tokens.ts` holds the shared brand colours, font stacks, contact
   links (prefilled WhatsApp and email drafts) and social profile URLs.
-- `src/app/thumbnails.ts` is the portfolio list: title, category, alt text and
-  image paths for each of the 16 pieces.
+- `src/app/thumbnails.ts` is the portfolio list: alt text and image paths for
+  each of the 16 pieces. Gallery cards show only the thumbnail (no title or
+  category text); a card's accessible name comes from its alt text, and the
+  lightbox previews the image alone.
 - `src/app/components/` contains one component per section plus
   `ThumbnailImage.tsx` (responsive `<picture>` with a JPEG fallback and an
   in-frame error state).
@@ -48,10 +52,13 @@ This project uses **pnpm** (pinned via the `packageManager` field).
 
 `index.html` contains a text-first fallback inside `#root` so crawlers and
 visitors without JavaScript still get the page copy, landmarks, section ids
-and contact links. React replaces it when it mounts. The fallback is not a
-pixel-identical copy of the app: the lightbox, FAQ accordion and motion toggle
-only exist in the React version. When updating section copy or contact details,
-update both `src/app/` and the fallback in `index.html`.
+and contact links. Work shows the same 16 thumbnails as plain images, and the
+footer repeats the closing CTA (brown background, two contact buttons, social
+text links, legal row) as the `#contact` target. React replaces it when it
+mounts. The fallback is not a pixel-identical copy of the app: the lightbox
+and FAQ accordion only exist in the React version. When updating section copy,
+gallery items or contact details, update both `src/app/` and the fallback in
+`index.html`.
 
 ## Deployment notes
 

@@ -16,7 +16,10 @@ const TOTAL = ITEMS.length;
 const CARD_SIZES =
   "(min-width: 1400px) 311px, (min-width: 1024px) 23vw, (min-width: 640px) 45vw, 46vw";
 const LIGHTBOX_SIZES =
-  "(min-width: 1024px) 940px, (min-width: 640px) 88vw, 92vw";
+  "(min-width: 1088px) 1040px, (min-width: 640px) 88vw, 92vw";
+
+const ROUND_BUTTON =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cream text-brown shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-colors hover:bg-[#f2eee4]";
 
 function WorkCard({
   item,
@@ -30,33 +33,21 @@ function WorkCard({
       type="button"
       onClick={(event) => onOpen(event.currentTarget)}
       aria-haspopup="dialog"
-      className="group block w-full rounded-xl text-left"
+      className="work-card group relative block aspect-video w-full overflow-hidden rounded-xl border border-line-dark bg-brown"
     >
-      <div className="relative aspect-video overflow-hidden rounded-xl border border-line-dark bg-brown shadow-[0_18px_36px_-24px_rgba(63,28,26,0.45)]">
-        <ThumbnailImage
-          item={item}
-          sizes={CARD_SIZES}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-cream/95 text-brown opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
-        >
-          <Maximize2 className="h-3.5 w-3.5" />
-        </span>
-      </div>
-
-      <div className="mt-2.5 px-0.5 sm:mt-3">
-        <h3 className="font-display text-[0.98rem] leading-[1.25] text-brown sm:text-[1.08rem]">
-          {item.title}
-        </h3>
-        <p className="mt-1 text-[0.8rem] font-medium leading-snug text-ink-muted sm:text-[0.85rem]">
-          {item.category}
-        </p>
-        <span className="sr-only">Open in full size</span>
-      </div>
+      <ThumbnailImage
+        item={item}
+        sizes={CARD_SIZES}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-cream/95 text-brown opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+      >
+        <Maximize2 className="h-3.5 w-3.5" />
+      </span>
     </button>
   );
 }
@@ -173,7 +164,7 @@ export function PortfolioSection() {
 
         <ul
           aria-label="Thumbnail portfolio"
-          className="mt-10 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 md:mt-14 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10"
+          className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:mt-14 lg:grid-cols-4 lg:gap-5"
         >
           {ITEMS.map((item, index) => (
             <li key={item.id}>
@@ -207,13 +198,13 @@ export function PortfolioSection() {
       {activeItem &&
         createPortal(
           <div
-            className="lightbox-overlay fixed inset-0 z-[100] overflow-y-auto"
+            className="lightbox-overlay on-dark fixed inset-0 z-[100] overflow-y-auto"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) closeLightbox();
             }}
           >
             <div
-              className="flex min-h-full items-center justify-center p-3 sm:p-6"
+              className="flex min-h-full items-center justify-center px-3 py-16 sm:px-6 sm:py-20"
               onMouseDown={(event) => {
                 if (event.target === event.currentTarget) closeLightbox();
               }}
@@ -222,33 +213,11 @@ export function PortfolioSection() {
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="lightbox-title"
-                aria-describedby="lightbox-meta"
+                aria-label="Thumbnail preview"
                 onKeyDown={handleDialogKeyDown}
-                className="on-dark relative w-full max-w-[980px] rounded-2xl border border-line-cream bg-brown p-3 font-body text-cream shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:p-5"
+                className="relative w-full max-w-[1040px]"
               >
-                <div className="flex items-center justify-between gap-4">
-                  <p
-                    id="lightbox-meta"
-                    className="text-[0.82rem] font-medium leading-snug text-cream-muted"
-                  >
-                    {activeItem.category}
-                    <span aria-hidden="true"> &middot; </span>
-                    <span className="sr-only">, </span>
-                    {currentIndex + 1} of {TOTAL}
-                  </p>
-                  <button
-                    ref={closeButtonRef}
-                    type="button"
-                    onClick={closeLightbox}
-                    aria-label="Close thumbnail preview"
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-cream-strong text-cream transition-colors hover:bg-cream hover:text-brown"
-                  >
-                    <X className="h-5 w-5" aria-hidden />
-                  </button>
-                </div>
-
-                <div className="mt-3 aspect-video w-full overflow-hidden rounded-xl border border-line-cream bg-brown">
+                <div className="aspect-video w-full overflow-hidden rounded-xl border border-line-cream bg-brown shadow-[0_30px_80px_rgba(0,0,0,0.45)]">
                   <ThumbnailImage
                     item={activeItem}
                     sizes={LIGHTBOX_SIZES}
@@ -258,41 +227,36 @@ export function PortfolioSection() {
                   />
                 </div>
 
-                <div className="mt-4 flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <h3
-                      id="lightbox-title"
-                      className="text-balance font-display text-[1.3rem] font-normal leading-[1.2] text-cream sm:text-[1.55rem]"
-                    >
-                      {activeItem.title}
-                    </h3>
-                    <p className="mt-1 text-[0.85rem] leading-snug text-cream-muted">
-                      16:9 YouTube thumbnail
-                    </p>
-                  </div>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label="Close thumbnail preview"
+                  className={`${ROUND_BUTTON} absolute -top-14 right-0`}
+                >
+                  <X className="h-5 w-5" aria-hidden />
+                </button>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={showPrevious}
-                      aria-label="Previous thumbnail"
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-cream-strong text-cream transition-colors hover:bg-cream hover:text-brown"
-                    >
-                      <ChevronLeft className="h-5 w-5" aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={showNext}
-                      aria-label="Next thumbnail"
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-cream-strong text-cream transition-colors hover:bg-cream hover:text-brown"
-                    >
-                      <ChevronRight className="h-5 w-5" aria-hidden />
-                    </button>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={showPrevious}
+                  aria-label="Previous thumbnail"
+                  className={`${ROUND_BUTTON} absolute left-2 top-1/2 -translate-y-1/2 sm:left-3 xl:-left-7`}
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={showNext}
+                  aria-label="Next thumbnail"
+                  className={`${ROUND_BUTTON} absolute right-2 top-1/2 -translate-y-1/2 sm:right-3 xl:-right-7`}
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden />
+                </button>
 
                 <p aria-live="polite" className="sr-only">
-                  {activeItem.title}, {currentIndex + 1} of {TOTAL}
+                  Thumbnail {currentIndex + 1} of {TOTAL}
                 </p>
               </div>
             </div>

@@ -1,6 +1,3 @@
-import { useState } from "react";
-import { useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
 import { THUMBNAIL_ITEMS, type Thumbnail } from "../thumbnails";
 import { ThumbnailImage } from "./ThumbnailImage";
 
@@ -59,16 +56,6 @@ function MarqueeRow({
 }
 
 export function HeroSection() {
-  const prefersReducedMotion = useReducedMotion();
-  // null = follow the system motion preference; otherwise the visitor chose.
-  const [motionChoice, setMotionChoice] = useState<"play" | "pause" | null>(
-    null
-  );
-  const isPaused =
-    motionChoice === null
-      ? Boolean(prefersReducedMotion)
-      : motionChoice === "pause";
-
   return (
     <section
       id="hero"
@@ -89,23 +76,6 @@ export function HeroSection() {
           stop and click.
         </p>
 
-        <div className="mt-7 flex w-full flex-col items-stretch justify-center gap-2.5 sm:w-auto sm:flex-row sm:items-center md:mt-8">
-          <a
-            href="#contact"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cream px-6 text-[0.94rem] font-semibold text-brown transition-colors hover:bg-[#f2eee4]"
-          >
-            Start a project
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </a>
-          <a
-            href="#work"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line-cream-strong px-6 text-[0.94rem] font-semibold text-cream transition-colors hover:bg-cream hover:text-brown"
-          >
-            See recent work
-            <ArrowDown className="h-4 w-4" aria-hidden />
-          </a>
-        </div>
-
         <dl className="mt-9 flex w-full max-w-[620px] items-stretch justify-center md:mt-11">
           {STATS.map((stat, index) => (
             <div
@@ -125,30 +95,13 @@ export function HeroSection() {
         </dl>
       </div>
 
-      <div className="pb-8 md:pb-12">
+      <div className="pb-10 md:pb-14">
         <div
           aria-hidden="true"
-          data-paused={isPaused ? "true" : "false"}
-          data-user-play={motionChoice === "play" ? "true" : "false"}
           className="marquee marquee-mask flex flex-col gap-2.5 overflow-hidden md:gap-3.5"
         >
           <MarqueeRow items={ROW_ONE} />
           <MarqueeRow items={ROW_TWO} reverse />
-        </div>
-
-        <div className="mx-auto mt-4 flex max-w-[1400px] justify-center px-5 sm:px-6 md:mt-5 md:justify-end md:px-12">
-          <button
-            type="button"
-            onClick={() => setMotionChoice(isPaused ? "play" : "pause")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-cream-strong px-4 text-[0.82rem] font-medium text-cream transition-colors hover:bg-cream hover:text-brown"
-          >
-            {isPaused ? (
-              <Play className="h-4 w-4" aria-hidden />
-            ) : (
-              <Pause className="h-4 w-4" aria-hidden />
-            )}
-            {isPaused ? "Play motion" : "Pause motion"}
-          </button>
         </div>
       </div>
     </section>
