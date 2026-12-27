@@ -1,253 +1,171 @@
 import { useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { useParallax } from "../use-parallax";
+import { motion } from "motion/react";
 
 const bounce = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
-
-const BROWN = "#3F1C1A";
-const CREAM = "#E5E1D4";
-const CREAM_DIM = "rgba(229,225,212,0.68)";
-const HAIRLINE = "rgba(229,225,212,0.14)";
-const DISPLAY = "'Coconat', sans-serif";
-const BODY = "'Manrope', sans-serif";
 
 const STEPS = [
   {
     number: "01",
     title: "Discovery",
-    description:
-      "Tell me your video topic, niche, and audience. I look at what already works in your space and find the angle worth using.",
+    description: [
+      "You share your video topic, channel niche, and target audience.",
+      "I dig into what's already performing in your space to find the winning angle.",
+    ],
   },
   {
     number: "02",
-    title: "Research & strategy",
-    description:
-      "I study your top competitors, spot the patterns behind their clicks, and plan a look that stands out from them.",
+    title: "Research & Strategy",
+    description: [
+      "I analyze your top competitors' thumbnails, identify CTR patterns,",
+      "and map out the exact visual strategy that will make yours stand out.",
+    ],
   },
   {
     number: "03",
     title: "Design",
-    description:
-      "Bold contrast, a clear focal point, and text that earns its place. Every element is there for a reason.",
+    description: [
+      "I build the thumbnail using bold contrast, magnetic focal points,",
+      "and scroll-stopping text, every element placed with purpose.",
+    ],
   },
   {
     number: "04",
     title: "Delivery",
-    description:
-      "You get the final high-res file within 24 hours, ready to upload. Source files included at no extra cost.",
+    description: [
+      "You receive the final high-res file within 24 hours, ready to upload.",
+      "Source files included, no extra charge.",
+    ],
   },
   {
     number: "05",
-    title: "Revisions & support",
-    description:
-      "Not happy yet? I revise until you are. Your thumbnail isn't done until you love it.",
+    title: "Revisions & Support",
+    description: [
+      "Not 100% happy? I revise until you are. Zero back-and-forth stress.",
+      "Your satisfaction is the only finish line.",
+    ],
   },
 ];
 
 export function ProcessSection() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [activeIndex, setActiveIndex] = useState<number>(0);
-  const { ref, y } = useParallax(40);
-
-  // Backdrop word drifts against the scroll for depth.
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const backdropY = useSpring(useTransform(scrollYProgress, [0, 1], [70, -70]), {
-    stiffness: 80,
-    damping: 25,
-  });
-
-  // Subtle magnetic pull on the strip.
-  const mouseX = useMotionValue(0);
-  const listX = useSpring(useTransform(mouseX, [-1, 1], [-10, 10]), {
-    stiffness: 140,
-    damping: 20,
-  });
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(
-      Math.max(-1, Math.min(1, (e.clientX - rect.left - rect.width / 2) / (rect.width / 2)))
-    );
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    setHoveredIndex(null);
-  };
-
-  const litIndex = hoveredIndex ?? activeIndex;
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(0);
 
   return (
     <section
       id="process"
-      ref={ref}
-      className="relative w-full px-6 md:px-12 pt-20 md:pt-28 pb-12 md:pb-16 overflow-hidden"
-      style={{ backgroundColor: BROWN }}
+      className="w-full px-4 md:px-8 py-16 md:py-24"
+      style={{ backgroundColor: "#FFFFFF" }}
     >
-      {/* Oversized backdrop word */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none select-none absolute top-8 left-1/2 whitespace-nowrap"
-        style={{
-          x: "-50%",
-          y: backdropY,
-          fontFamily: DISPLAY,
-          fontWeight: 400,
-          fontSize: "clamp(5rem, 20vw, 17rem)",
-          lineHeight: 1,
-          color: "transparent",
-          WebkitTextStroke: `1.5px rgba(229,225,212,0.16)`,
-        }}
-      >
-        PROCESS
-      </motion.div>
-
-      <motion.div className="relative w-full max-w-[1100px] mx-auto" style={{ y }}>
+      <div className="w-full max-w-[1100px] mx-auto">
         {/* Header */}
-        <div className="max-w-[520px] mb-12 md:mb-16">
-          <motion.span
-            className="block mb-4"
-            style={{
-              color: CREAM_DIM,
-              fontFamily: BODY,
-              fontWeight: 600,
-              fontSize: "0.82rem",
-            }}
-            initial={{ opacity: 0, y: -16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ ...bounce }}
-          >
-            How it works
-          </motion.span>
-
-          <motion.h2
-            style={{
-              fontFamily: DISPLAY,
-              fontWeight: 400,
-              fontSize: "clamp(1.9rem, 4.4vw, 3.1rem)",
-              lineHeight: 1.05,
-              color: CREAM,
-            }}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-12 md:mb-16">
+          <motion.div
+            className="flex-shrink-0"
+            initial={{ opacity: 0, x: -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ ...bounce, delay: 0.1 }}
           >
-            Simple process, serious results.
-          </motion.h2>
-
+            <span
+              className="text-[13px] md:text-[14px] tracking-[0.08em] mb-3 block"
+              style={{ color: "#1A1A1A", fontFamily: "'Bricolage Grotesque', sans-serif" }}
+            >
+              How it works
+            </span>
+            <h2
+              className="tracking-[-0.02em] leading-[1.05]"
+              style={{
+                fontFamily: "'Bricolage Grotesque', sans-serif",
+                fontWeight: 800,
+                fontSize: "clamp(2rem, 5vw, 3.5rem)",
+                color: "#0279BB",
+              }}
+            >
+              <span className="block">Simple Process</span>
+              <span className="block">Serious Results</span>
+            </h2>
+          </motion.div>
           <motion.p
-            className="mt-5 text-[14px] md:text-[15px] leading-[1.7]"
-            style={{ color: CREAM_DIM, fontFamily: BODY }}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            className="max-w-[380px] text-[14px] md:text-[15px] leading-[1.7] md:pt-6"
+            style={{ color: "#1A1A1A" }}
+            initial={{ opacity: 0, x: 40 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ ...bounce, delay: 0.2 }}
           >
-            Five steps, every order. You always know what happens next and when
-            your thumbnail lands.
+            <span>{`No back-and-forth chaos. No guessing games. I follow a tight 3-step process that gets your thumbnail done fast and done right.`}</span>
           </motion.p>
         </div>
 
-        {/* Open columns, hairline dividers, spine + nodes */}
-        <motion.div
-          className="relative grid grid-cols-1 md:grid-cols-5"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          style={{ x: listX }}
-          initial={{ opacity: 0, y: 32 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ ...bounce, delay: 0.1 }}
-        >
+        {/* Steps */}
+        <div className="flex flex-col gap-3">
           {STEPS.map((step, i) => {
-            const isLit = litIndex === i;
+            const isHovered = hoveredIndex === i;
 
             return (
               <motion.div
                 key={step.number}
-                className={`relative px-6 md:px-5 pt-6 pb-8 md:pt-0 md:pb-10 ${
-                  i > 0 ? "border-t md:border-t-0 md:border-l" : ""
-                }`}
-                style={{ borderColor: HAIRLINE }}
+                className="relative rounded-[16px] overflow-hidden cursor-pointer"
+                onMouseEnter={() => setHoveredIndex(i)}
+                onMouseLeave={() => setHoveredIndex(null)}
+                style={{ backgroundColor: "#1A1A1A" }}
+                animate={{
+                  backgroundColor: isHovered ? "#0279BB" : "#1A1A1A",
+                }}
+                transition={{ duration: 0.35, ease: "easeInOut" }}
+                initial={{ opacity: 0, y: 30, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-40px" }}
+                whileHover={{ scale: 1.02 }}
               >
-                {/* Spine segment behind this column's node (desktop) */}
-                <div
-                  aria-hidden
-                  className="hidden md:block absolute top-[47px] left-0 right-0 h-px"
-                  style={{ backgroundColor: HAIRLINE }}
-                />
-
-                <motion.div
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${step.number}: ${step.title}`}
-                  className="flex flex-col gap-3 cursor-pointer outline-none"
-                  onMouseEnter={() => setHoveredIndex(i)}
-                  onFocus={() => setHoveredIndex(i)}
-                  onBlur={() => setHoveredIndex(null)}
-                  onClick={() => setActiveIndex(i)}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ ...bounce, delay: 0.15 + i * 0.08 }}
-                  whileHover={{ y: -4 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {/* Node on the spine (desktop) */}
-                  <span aria-hidden className="hidden md:flex items-center h-[14px] mt-10 mb-6">
-                    <motion.span
-                      className="block w-3.5 h-3.5 rounded-full"
-                      style={{ border: `2px solid ${CREAM}` }}
-                      animate={{
-                        backgroundColor: isLit ? CREAM : BROWN,
-                        boxShadow: isLit
-                          ? "0 0 18px rgba(229,225,212,0.9)"
-                          : "0 0 0px rgba(229,225,212,0)",
-                      }}
-                      transition={{ duration: 0.35 }}
-                    />
-                  </span>
+                <div className="flex items-center px-5 md:px-8 py-5 md:py-6">
+                  {/* Orange accent line (visible when NOT hovered) */}
+                  <motion.div
+                    className="w-[4px] rounded-full self-stretch mr-5 md:mr-7 flex-shrink-0"
+                    animate={{
+                      backgroundColor: isHovered ? "rgba(255,255,255,0.4)" : "#FFFFFF",
+                    }}
+                    transition={{ duration: 0.35 }}
+                  />
 
                   {/* Number */}
-                  <span
-                    className="text-[24px] md:text-[26px] tabular-nums leading-none"
-                    style={{ fontFamily: DISPLAY, fontWeight: 400, color: CREAM }}
+                  <motion.span
+                    className="text-[32px] md:text-[42px] tracking-[-0.02em] mr-4 md:mr-6 flex-shrink-0"
+                    style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800 }}
+                    animate={{ color: "#FFFFFF" }}
+                    transition={{ duration: 0.35 }}
                   >
                     {step.number}
-                  </span>
+                  </motion.span>
 
                   {/* Title */}
-                  <h3
-                    className="text-[17px] md:text-[19px] leading-tight"
-                    style={{ fontFamily: DISPLAY, fontWeight: 400, color: CREAM }}
+                  <motion.span
+                    className="text-[16px] md:text-[20px] tracking-[-0.01em] flex-shrink-0"
+                    style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700 }}
+                    animate={{ color: "#FFFFFF" }}
+                    transition={{ duration: 0.35 }}
                   >
                     {step.title}
-                  </h3>
+                  </motion.span>
 
                   {/* Description */}
-                  <p
-                    className="text-[12.5px] md:text-[13px] leading-[1.65]"
-                    style={{ color: "rgba(229,225,212,0.66)" }}
-                  >
-                    {step.description}
-                  </p>
-                </motion.div>
+                  <motion.p
+                    className="hidden md:block ml-auto text-[13px] md:text-[14px] leading-[1.6] max-w-[420px] text-right"
+                    animate={{ color: "rgba(255,255,255,0.9)" }}
+                    transition={{ duration: 0.35 }}
+                  >{step.description.map((line, idx) => (<span key={idx}>{line} </span>))}</motion.p>
+                </div>
+
+                {/* Mobile description */}
+                <motion.p
+                  className="block md:hidden px-5 pb-4 text-[13px] leading-[1.6]"
+                  animate={{ color: "rgba(255,255,255,0.9)" }}
+                  transition={{ duration: 0.35 }}
+                >{step.description.map((line, idx) => (<span key={idx}>{line} </span>))}</motion.p>
               </motion.div>
             );
           })}
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </section>
   );
 }

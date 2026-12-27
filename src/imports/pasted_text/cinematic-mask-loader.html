@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Track Mask Loader</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: transparent; /* Fully transparent so your website shows through */
+            overflow-x: hidden;
+        }
+
+        /* ----- Loader Panes ----- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            pointer-events: none; 
+        }
+
+        .pane {
+            position: absolute;
+            left: 0;
+            width: 100vw;
+            height: 50vh;
+            background-color: #000000; /* Solid Black Background */
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pane-top { top: 0; }
+        .pane-bottom { bottom: 0; }
+
+        .pane-line {
+            position: absolute;
+            left: 0;
+            width: 100vw;
+            height: 3px; 
+            background-color: #ffffff;
+            transform: scaleX(0);
+            transform-origin: left;
+            z-index: 10;
+        }
+
+        .pane-top .pane-line { bottom: 0; }
+        .pane-bottom .pane-line { top: 0; }
+
+        .content {
+            position: absolute;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pane-top .content { top: 0; }
+        .pane-bottom .content { bottom: 0; }
+
+        /* ----- Tiny Corner UI ----- */
+        .tiny-text {
+            position: absolute;
+            font-size: 0.8vw;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #ffffff;
+            opacity: 0.6;
+        }
+
+        @media (max-width: 768px) {
+            .tiny-text { font-size: 2vw; }
+        }
+
+        .top-left { top: 4vw; left: 4vw; }
+        .bottom-left { bottom: 4vw; left: 4vw; }
+        .bottom-right { bottom: 4vw; right: 4vw; }
+
+        /* ----- Exact Sliding Mask Typography Setup ----- */
+        .main-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8vw;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: #ffffff; /* White Text */
+        }
+
+        /* The 'word-block' acts as the stationary window mask.
+           The texts are positioned absolute inside it and slide across.
+        */
+        .word-block {
+            position: relative;
+            overflow: hidden;
+            display: block;
+            height: 1.5em; /* Safe height to prevent letter clipping */
+        }
+
+        .word {
+            position: absolute;
+            left: 0;
+            white-space: nowrap;
+        }
+
+        .spacer {
+            display: block;
+            width: 2vw;
+            height: 1.5em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- The Screen-Splitting Loader -->
+    <div id="loader">
+        <div id="pane-top" class="pane pane-top">
+            <div class="pane-line"></div>
+        </div>
+        <div id="pane-bottom" class="pane pane-bottom">
+            <div class="pane-line"></div>
+        </div>
+    </div>
+
+    <!-- Hidden Master Content: Duplicated perfectly into top/bottom panes via JS -->
+    <div id="master-template" style="position: absolute; visibility: hidden; pointer-events: none; z-index: -999;">
+        <div class="content">
+            <div class="tiny-text top-left">Portfolio</div>
+            <div class="tiny-text bottom-left">Muhammad Tanzeel</div>
+            <div class="tiny-text bottom-right">Motion & Graphics</div>
+
+            <div class="main-text">
+                <!-- Block 1: Handles "Muhammad" to "tanzeel" -->
+                <div class="word-block block-1">
+                    <span class="word t-muhammad">Muhammad</span>
+                    <span class="word t-tanzeel-new">tanzeel</span>
+                </div>
+                
+                <!-- Spacer: Collapses to snap words together -->
+                <div class="spacer main-spacer"></div>
+                
+                <!-- Block 2: Handles "Tanzeel" to "gfx" -->
+                <div class="word-block block-2">
+                    <span class="word t-tanzeel">Tanzeel</span>
+                    <span class="word t-gfx">gfx</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener("load", () => {
+            // 1. Inject content into panes
+            const templateContent = document.querySelector('#master-template .content');
+            const paneTop = document.getElementById("pane-top");
+            const paneBottom = document.getElementById("pane-bottom");
+
+            paneTop.appendChild(templateContent.cloneNode(true));
+            paneBottom.appendChild(templateContent.cloneNode(true));
+            document.getElementById("master-template").remove();
+
+            // 2. Pre-measure element widths from the DOM natively
+            const tMuh = paneTop.querySelector('.t-muhammad');
+            const tTanNew = paneTop.querySelector('.t-tanzeel-new');
+            const tTan = paneTop.querySelector('.t-tanzeel');
+            const tGfx = paneTop.querySelector('.t-gfx');
+
+            const wMuh = tMuh.offsetWidth;
+            const wTanNew = tTanNew.offsetWidth;
+            const wTan = tTan.offsetWidth;
+            const wGfx = tGfx.offsetWidth;
+
+            // 3. Set explicit initial layouts 
+            // GSAP handles vertical centering independently 
+            gsap.set('.word', { yPercent: -50, top: "50%" }); 
+
+            gsap.set('.block-1', { width: wMuh });
+            gsap.set('.block-2', { width: wTan });
+            gsap.set('.main-spacer', { width: '2vw' });
+
+            gsap.set('.t-muhammad', { y: 0 });
+            gsap.set('.t-tanzeel-new', { y: "1.5em" }); // Staged off-screen to the bottom
+            
+            gsap.set('.t-tanzeel', { y: 0 });
+            gsap.set('.t-gfx', { y: "1.5em" }); // Staged off-screen to the bottom
+
+            // 4. Construct the precise Timeline
+            const tl = gsap.timeline({ delay: 1.0 }); 
+
+            // --- Phase 1: The Vertical Slide & Mask ---
+            tl.add("wipe");
+            const wipeDur = 1.0;
+            const wipeEase = "expo.inOut"; // Expo matches the heavy, mechanical snap
+            
+            // "Muhammad" slides up out of the mask, "tanzeel" slides up into it
+            tl.to('.block-1', { width: wTanNew, duration: wipeDur, ease: wipeEase }, "wipe");
+            tl.to('.t-muhammad', { y: "-1.5em", duration: wipeDur, ease: wipeEase }, "wipe");
+            tl.to('.t-tanzeel-new', { y: 0, duration: wipeDur, ease: wipeEase }, "wipe");
+
+            // Spacer collapses
+            tl.to('.main-spacer', { width: 0, duration: wipeDur, ease: wipeEase }, "wipe");
+
+            // "Tanzeel" slides up out of mask, "gfx" slides up into it
+            tl.to('.block-2', { width: wGfx, duration: wipeDur, ease: wipeEase }, "wipe");
+            tl.to('.t-tanzeel', { y: "-1.5em", duration: wipeDur, ease: wipeEase }, "wipe");
+            tl.to('.t-gfx', { y: 0, duration: wipeDur, ease: wipeEase }, "wipe");
+
+            // UI text fades out
+            tl.to('.tiny-text', { opacity: 0, duration: wipeDur * 0.8, ease: "power2.out" }, "wipe");
+
+            // --- Phase 2: The Center Line Strike ---
+            tl.add("line", "+=0.6"); // Brief cinematic pause
+            tl.to('.pane-line', { scaleX: 1, duration: 0.6, ease: "expo.inOut" }, "line");
+
+            // --- Phase 3: Screen Split & Transparent Reveal ---
+            tl.add("split", "+=0.1");
+            tl.to('#pane-top', { yPercent: -100, duration: 1.0, ease: "expo.inOut" }, "split");
+            tl.to('#pane-bottom', { yPercent: 100, duration: 1.0, ease: "expo.inOut" }, "split");
+
+            // Cleanup
+            tl.set('#loader', { display: 'none' }); 
+        });
+    </script>
+</body>
+</html>

@@ -1,156 +1,113 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion, useScroll, useTransform, useMotionValueEvent } from "motion/react";
+import { useRef, useState } from "react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
-import { THUMBNAIL_ITEMS } from "../thumbnails";
 
-const BROWN = "#3F1C1A";
-const CREAM = "#E5E1D4";
-const INK_DIM = "rgba(63,28,26,0.65)";
-const DISPLAY = "'Coconat', sans-serif";
+import portfolioImg1 from "../../imports/hjjk.jpg";
+import portfolioImg2 from "../../imports/zjjkskeee-1.jpg";
+import portfolioImg3 from "../../imports/jzkzzkknsns-1.jpg";
+import portfolioImg4 from "../../imports/sjklalld.jpg";
+import portfolioImg5 from "../../imports/nbnjkks-1.jpg";
+import portfolioImg6 from "../../imports/hsjsjsk-1.jpg";
+import portfolioImg7 from "../../imports/jxjjs.jpg";
+import portfolioImg8 from "../../imports/hxjxjx.jpg";
+import portfolioImg9 from "../../imports/jjsjjjzdff.jpg";
+import portfolioImg10 from "../../imports/thumba1-1.jpg";
+
+const MAROON = "#1A1A1A";
+const CREAM = "#F5E9DA";
+const CREAM_DIM = "rgba(245,233,218,0.55)";
+const BRAND_BLUE = "#0279BB";
 const bounce = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
-
-const ITEMS = THUMBNAIL_ITEMS;
-
-// Each column drifts at its own speed on scroll, so the wall feels alive
-// while every thumbnail stays in a clean, aligned column.
-const COLUMN_DRIFT: Array<[number, number]> = [
-  [50, -50],
-  [110, -110],
-  [70, -70],
-  [130, -130],
-];
 
 interface CardProps {
   src: string;
-  alt: string;
-  index: number;
-  position: number;
 }
 
-function PortfolioCard({ src, alt, index, position }: CardProps) {
+function PortfolioCard({ src }: CardProps) {
   return (
     <motion.div
-      className="relative cursor-pointer"
-      initial={{ opacity: 0, y: 48 }}
+      className="relative flex-shrink-0 group cursor-pointer flex flex-col w-[82vw] md:w-[clamp(280px,48vw,640px)]"
+      style={{
+        willChange: "transform",
+      }}
+      initial={{ opacity: 0.4, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ ...bounce, delay: position * 0.07 }}
-      whileHover={{ scale: 1.05 }}
+      viewport={{ once: false, margin: "-15%", amount: 0.3 }}
+      transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
     >
-      {/* Frame */}
-      <div
+      {/* Card Frame */}
+      <motion.div
         className="relative overflow-hidden"
         style={{
           aspectRatio: "16 / 9",
-          borderRadius: "0.75rem",
-          border: `1px solid rgba(63,28,26,0.2)`,
-          boxShadow: "0 30px 60px -20px rgba(63,28,26,0.45)",
+          borderRadius: "1.5rem",
+          border: `1px solid ${CREAM_DIM}`,
+          boxShadow: "0 30px 60px -20px rgba(0,0,0,0.5)",
         }}
+        whileHover={{ y: -8 }}
+        transition={{ ...bounce }}
       >
-        <ImageWithFallback
-          src={src}
-          alt={alt}
-          className="w-full h-full object-cover"
-          draggable={false}
-          loading="lazy"
-        />
-      </div>
+        <motion.div
+          className="w-full h-full"
+          whileHover={{ scale: 1.08 }}
+          transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1] }}
+        >
+          <ImageWithFallback
+            src={src}
+            alt="Portfolio Thumbnail"
+            className="w-full h-full object-cover"
+            draggable={false}
+            loading="lazy"
+          />
+        </motion.div>
+
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500 pointer-events-none" />
+      </motion.div>
     </motion.div>
   );
 }
 
 export function PortfolioSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  // Scroll-driven column drift (desktop only).
+  const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
+    target: containerRef,
+    offset: ["start start", "end end"],
   });
-  const colY0 = useSpring(useTransform(scrollYProgress, [0, 1], COLUMN_DRIFT[0]), { stiffness: 90, damping: 25 });
-  const colY1 = useSpring(useTransform(scrollYProgress, [0, 1], COLUMN_DRIFT[1]), { stiffness: 90, damping: 25 });
-  const colY2 = useSpring(useTransform(scrollYProgress, [0, 1], COLUMN_DRIFT[2]), { stiffness: 90, damping: 25 });
-  const colY3 = useSpring(useTransform(scrollYProgress, [0, 1], COLUMN_DRIFT[3]), { stiffness: 90, damping: 25 });
-  const columnYs = [colY0, colY1, colY2, colY3];
-  const backdropY = useSpring(useTransform(scrollYProgress, [0, 1], [90, -90]), { stiffness: 80, damping: 25 });
 
-  // Mouse parallax across the whole wall (fine pointers only fire mousemove).
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const gridX = useSpring(useTransform(mouseX, [-1, 1], [-16, 16]), { stiffness: 120, damping: 20 });
-  const gridY = useSpring(useTransform(mouseY, [-1, 1], [-12, 12]), { stiffness: 120, damping: 20 });
-  const backdropX = useSpring(useTransform(mouseX, [-1, 1], [34, -34]), { stiffness: 100, damping: 22 });
+  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-88%"]);
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    mouseX.set(Math.max(-1, Math.min(1, (e.clientX - rect.left - rect.width / 2) / (rect.width / 2))));
-    mouseY.set(Math.max(-1, Math.min(1, (e.clientY - rect.top - rect.height / 2) / (rect.height / 2))));
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
-  // Round-robin keeps every column the same height.
-  const columns: Array<Array<{ src: string; index: number }>> = [[], [], [], []];
-  ITEMS.forEach((item, i) =>
-    columns[i % 4].push({ src: item.src, alt: item.alt, index: i })
-  );
+  const [active, setActive] = useState(1);
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const idx = Math.min(10, Math.max(1, Math.floor(v * 10) + 1));
+    setActive(idx);
+  });
 
   return (
     <section
       id="work"
-      ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="relative w-full px-6 md:px-12 py-20 md:py-28 overflow-hidden"
+      ref={containerRef}
+      className="relative w-full"
       style={{
-        backgroundColor: CREAM,
-        color: BROWN,
+        backgroundColor: MAROON,
+        height: "500vh",
+        color: CREAM,
       }}
     >
-      {/* Oversized backdrop word, drifts against the scroll */}
-      <motion.div
+      {/* Decorative grain / vignette overlay */}
+      <div
         aria-hidden
-        className="pointer-events-none select-none absolute top-10 left-1/2 whitespace-nowrap"
+        className="pointer-events-none absolute inset-0"
         style={{
-          x: "-50%",
-          y: backdropY,
-          fontFamily: DISPLAY,
-          fontWeight: 400,
-          fontSize: "clamp(6rem, 22vw, 20rem)",
-          lineHeight: 1,
-          color: "transparent",
-          WebkitTextStroke: `1.5px rgba(63,28,26,0.28)`,
+          background:
+            "radial-gradient(ellipse at top, rgba(255,255,255,0.06), transparent 60%), radial-gradient(ellipse at bottom, rgba(0,0,0,0.35), transparent 65%)",
         }}
-      >
-        <motion.span style={{ x: isDesktop ? backdropX : 0 }} className="inline-block">
-          WORK
-        </motion.span>
-      </motion.div>
+      />
 
-      <div className="relative w-full max-w-[1400px] mx-auto">
+      <div className="sticky top-0 h-screen w-full flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between px-6 md:px-12 pt-16 md:pt-8 flex-shrink-0">
           <motion.div
+            className="flex items-center gap-3"
             initial={{ opacity: 0, y: -20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -158,86 +115,166 @@ export function PortfolioSection() {
           >
             <span
               style={{
-                fontFamily: "'Manrope', sans-serif",
-                fontWeight: 600,
-                color: BROWN,
-                fontSize: "0.82rem",
+                width: 8,
+                height: 8,
+                borderRadius: "999px",
+                backgroundColor: BRAND_BLUE,
+                display: "inline-block",
+                boxShadow: `0 0 12px ${BRAND_BLUE}`,
               }}
-            >Recent work</span>
+            />
+            <span
+              style={{
+                fontFamily: "'Bricolage Grotesque', sans-serif",
+                color: CREAM,
+                fontSize: "0.78rem",
+                letterSpacing: "0.28em",
+                textTransform: "uppercase",
+              }}
+            >Portfolio</span>
           </motion.div>
 
-        </div>
-
-        {/* Headline */}
-        <div className="mt-4 md:mt-6">
-          <motion.h2
-            className="tracking-normal"
+          <motion.div
+            className="hidden md:flex items-center gap-2"
             style={{
-              fontFamily: DISPLAY,
-              fontWeight: 400,
-              fontSize: "clamp(2rem, 4.5vw, 3.5rem)",
-              lineHeight: 1.05,
-              color: BROWN,
+              fontFamily: "'Bricolage Grotesque', sans-serif",
+              color: CREAM,
+              fontSize: "0.78rem",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
             }}
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: -20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: true }}
             transition={{ ...bounce, delay: 0.1 }}
           >
-            Recent thumbnails I've designed for creators.
-          </motion.h2>
-
-          <motion.p
-            className="mt-5 max-w-[480px]"
-            style={{
-              fontFamily: "'Manrope', sans-serif",
-              color: INK_DIM,
-              fontSize: "clamp(0.92rem, 1.1vw, 1.05rem)",
-              lineHeight: 1.6,
-            }}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ ...bounce, delay: 0.2 }}
-          >A few of my latest thumbnails. Made to stop the scroll and get the play.</motion.p>
+            <span>Scroll</span>
+            <span style={{ color: CREAM_DIM }}>→</span>
+          </motion.div>
         </div>
 
-        {/* Mobile / tablet: simple aligned grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-12 lg:hidden">
-          {ITEMS.map((item, i) => (
-            <PortfolioCard
-              key={item.src}
-              src={item.src}
-              alt={item.alt}
-              index={i}
-              position={i % 2}
-            />
-          ))}
-        </div>
+        {/* Headline + Counter */}
+        <div className="flex-shrink-0 px-6 md:px-12 mt-4 md:mt-6">
+          <div className="flex items-end justify-between gap-6 max-w-[1400px]">
+            <div>
+              <motion.h2
+                className="tracking-[-0.03em]"
+                style={{
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
+                  fontWeight: 800,
+                  fontSize: "clamp(2.6rem, 7vw, 6rem)",
+                  lineHeight: 0.95,
+                  color: "#ffffff",
+                }}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ ...bounce, delay: 0.1 }}
+              >
+                Work That gets clicked.
+              </motion.h2>
 
-        {/* Desktop: parallax columns */}
-        <motion.div
-          className="hidden lg:grid lg:grid-cols-4 gap-5 mt-16"
-          style={{ x: isDesktop ? gridX : 0, y: isDesktop ? gridY : 0 }}
-        >
-          {columns.map((items, c) => (
+              <motion.p
+                className="mt-5 max-w-[480px] hidden md:block"
+                style={{
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
+                  color: CREAM_DIM,
+                  fontSize: "clamp(0.92rem, 1.1vw, 1.05rem)",
+                  lineHeight: 1.6,
+                }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ ...bounce, delay: 0.2 }}
+              >Ten thumbnails. Each one engineered to win the split second decision between scroll and play.</motion.p>
+            </div>
+
+            {/* Counter */}
             <motion.div
-              key={c}
-              className="flex flex-col gap-5"
-              style={{ y: isDesktop ? columnYs[c] : 0 }}
+              className="hidden md:flex items-baseline gap-2 flex-shrink-0"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ ...bounce, delay: 0.3 }}
             >
-              {items.map((item, p) => (
-                <PortfolioCard
-                  key={item.src}
-                  src={item.src}
-                  alt={item.alt}
-                  index={item.index}
-                  position={p}
-                />
-              ))}
+              <span
+                key={active}
+                style={{
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
+                  fontWeight: 800,
+                  fontSize: "clamp(2.5rem, 5vw, 4rem)",
+                  lineHeight: 1,
+                  color: BRAND_BLUE,
+                }}
+              >
+                {String(active).padStart(2, "0")}
+              </span>
+              <span
+                style={{
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
+                  color: CREAM_DIM,
+                  fontSize: "1rem",
+                  letterSpacing: "0.1em",
+                }}
+              >
+                / 10
+              </span>
             </motion.div>
-          ))}
-        </motion.div>
+          </div>
+        </div>
+
+        {/* Horizontal Scroll Track */}
+        <div className="flex-1 flex items-center mt-6 md:mt-10 min-h-0">
+          <motion.div
+            className="flex w-max gap-8 md:gap-14 px-6 md:px-12"
+            style={{ x }}
+          >
+            <div className="flex flex-col gap-6 md:contents">
+              <PortfolioCard src={portfolioImg1} />
+              <PortfolioCard src={portfolioImg2} />
+            </div>
+            <div className="flex flex-col gap-6 md:contents">
+              <PortfolioCard src={portfolioImg3} />
+              <PortfolioCard src={portfolioImg4} />
+            </div>
+            <div className="flex flex-col gap-6 md:contents">
+              <PortfolioCard src={portfolioImg5} />
+              <PortfolioCard src={portfolioImg6} />
+            </div>
+            <div className="flex flex-col gap-6 md:contents">
+              <PortfolioCard src={portfolioImg7} />
+              <PortfolioCard src={portfolioImg8} />
+            </div>
+            <div className="flex flex-col gap-6 md:contents">
+              <PortfolioCard src={portfolioImg9} />
+              <PortfolioCard src={portfolioImg10} />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Bottom progress bar */}
+        <div className="flex-shrink-0 px-6 md:px-12 pb-8 md:pb-10 mt-6">
+          <div
+            className="relative w-full"
+            style={{
+              height: 2,
+              backgroundColor: "rgba(245,233,218,0.18)",
+              borderRadius: 999,
+              overflow: "hidden",
+            }}
+          >
+            <motion.div
+              style={{
+                position: "absolute",
+                inset: 0,
+                originX: 0,
+                scaleX: scrollYProgress,
+                backgroundColor: BRAND_BLUE,
+                borderRadius: 999,
+              }}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
