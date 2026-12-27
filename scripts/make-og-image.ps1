@@ -1,4 +1,4 @@
-# Generates the Open Graph / Twitter share card (public/assets/og-cover.jpg).
+﻿# Generates the Open Graph / Twitter share card (public/assets/og-cover.jpg).
 #
 # Social previews are scraped by Facebook, X, LinkedIn, WhatsApp and Slack.
 # They do not run JavaScript and they ignore the site's CSS, so the image has
@@ -33,27 +33,16 @@ $g.InterpolationMode = 'HighQualityBicubic'
 # Background
 $g.Clear($BROWN)
 
-# Load the self-hosted Coconat face if present, else fall back to the system sans
-$fontRegular = 'Arial'
-$fontBold = 'Arial'
-$coconatBold = Join-Path $root 'src\assets\fonts\Coconat-Bold.otf'
+# Load the single self-hosted Coconat face (Regular). The Demi and Bold cuts
+# were moved out of the bundle, so every line uses Regular; fall back to Arial
+# if the font file is missing.
+$fontFamily = 'Arial'
 $coconatReg = Join-Path $root 'src\assets\fonts\Coconat-Regular.otf'
-$loaded = @{}
-if (Test-Path $coconatBold) {
-    $pf = New-Object System.Drawing.Text.PrivateFontCollection
-    $pf.AddFontFile($coconatBold)
-    $loaded['bold'] = $pf.Families[0]
-}
 if (Test-Path $coconatReg) {
-    $pf2 = New-Object System.Drawing.Text.PrivateFontCollection
-    $pf2.AddFontFile($coconatReg)
-    $loaded['reg'] = $pf2.Families[0]
+    $pf = New-Object System.Drawing.Text.PrivateFontCollection
+    $pf.AddFontFile($coconatReg)
+    $fontFamily = $pf.Families[0]
 }
-if ($loaded.ContainsKey('bold')) { $fontBold = $loaded['bold'] }
-if ($loaded.ContainsKey('reg')) { $fontRegular = $loaded['reg'] }
-
-$ALIGN_NEAR = [System.Drawing.StringAlignment]::Near
-$ALIGN_CENTER = [System.Drawing.StringAlignment]::Center
 
 function Draw-Text {
     param(
@@ -77,7 +66,7 @@ function Draw-Text {
 }
 
 # Brand mark
-$brandFont = New-Object System.Drawing.Font($fontBold, 26, [System.Drawing.FontStyle]::Bold)
+$brandFont = New-Object System.Drawing.Font($fontFamily, 26, [System.Drawing.FontStyle]::Regular)
 Draw-Text 'TANZEELGFX' $brandFont $CREAM 80 78 800
 
 # Headline. Coconat is a wide face, so measure and shrink to fit the 1040px
@@ -86,7 +75,7 @@ function Get-FittedFont {
     param([string]$Text, [System.Drawing.FontFamily]$Family, [float]$StartSize, [int]$MaxWidth)
     $size = $StartSize
     while ($size -gt 20) {
-        $f = New-Object System.Drawing.Font($Family, $size, [System.Drawing.FontStyle]::Bold)
+        $f = New-Object System.Drawing.Font($Family, $size, [System.Drawing.FontStyle]::Regular)
         $m = [System.Drawing.Graphics]::FromImage((New-Object System.Drawing.Bitmap 1, 1))
         $w = $m.MeasureString($Text, $f).Width
         $m.Dispose()
@@ -94,22 +83,24 @@ function Get-FittedFont {
         if ($w -le $MaxWidth) { break }
         $size -= 2
     }
-    return New-Object System.Drawing.Font($Family, $size, [System.Drawing.FontStyle]::Bold)
+    return New-Object System.Drawing.Font($Family, $size, [System.Drawing.FontStyle]::Regular)
 }
 
-$h1a = Get-FittedFont 'Your videos deserve' $loaded['bold'] 92 1040
-$h1b = Get-FittedFont 'to be clicked.' $loaded['bold'] 92 1040
-Draw-Text 'Your videos deserve' $h1a $CREAM 80 200 1040
-$line2Y = 200 + [int]($h1a.GetHeight(64)) + 14
+$h1a = Get-FittedFont 'Your videos deserve' $fontFamily 88 1040
+$h1b = Get-FittedFont 'to be clicked.' $fontFamily 88 1040
+$line1Y = 168
+Draw-Text 'Your videos deserve' $h1a $CREAM 80 $line1Y 1040
+$line2Y = $line1Y + [int]($h1a.GetHeight(64)) + 10
 Draw-Text 'to be clicked.' $h1b $CREAM 80 $line2Y 1040
 
-# Subline
-$sub = New-Object System.Drawing.Font($fontRegular, 30)
-Draw-Text 'YouTube thumbnail design by Muhammad Tanzeel' $sub $CREAM_DIM 80 440 1040
+# Subline sits below the measured headline block so descenders never collide.
+$subY = $line2Y + [int]($h1b.GetHeight(64)) + 22
+$sub = New-Object System.Drawing.Font($fontFamily, 30, [System.Drawing.FontStyle]::Regular)
+Draw-Text 'YouTube thumbnail design by Muhammad Tanzeel' $sub $CREAM_DIM 80 $subY 1040
 
 # Proof line
-$proof = New-Object System.Drawing.Font($fontRegular, 25)
-Draw-Text '200+ thumbnails  -  A/B testing included  -  Worldwide' $proof $CREAM_DIM 80 510 1040
+$proof = New-Object System.Drawing.Font($fontFamily, 25, [System.Drawing.FontStyle]::Regular)
+Draw-Text '200+ thumbnails  -  A/B testing included  -  Worldwide' $proof $CREAM_DIM 80 ($subY + 64) 1040
 
 # Hairline base rule
 $pen = New-Object System.Drawing.Pen $CREAM_DIM, 2

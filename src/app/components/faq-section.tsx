@@ -1,15 +1,5 @@
 import { useState } from "react";
-import { motion } from "motion/react";
-import { useParallax } from "../use-parallax";
-
-const CREAM = "#E5E1D4";
-const BROWN = "#3F1C1A";
-const BORDER = "rgba(229,225,212,0.14)";
-const INK_DIM_FAQ = "rgba(229,225,212,0.72)";
-const DISPLAY = "'Coconat', sans-serif";
-const BODY = "'Manrope', sans-serif";
-
-const bounce = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const FAQS = [
   {
@@ -41,108 +31,88 @@ const FAQS = [
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const { ref, y } = useParallax(40);
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion
+    ? { duration: 0 }
+    : { duration: 0.28, ease: [0.25, 1, 0.5, 1] as const };
 
   return (
     <section
       id="faq"
-      ref={ref}
-      className="w-full px-4 md:px-8 py-16 md:py-24"
-      style={{ backgroundColor: BROWN }}
+      aria-labelledby="faq-heading"
+      className="on-dark w-full bg-brown px-5 py-20 font-body text-cream sm:px-6 md:px-8 md:py-28"
     >
-      <motion.div className="w-full max-w-[820px] mx-auto" style={{ y }}>
-        {/* Header */}
-        <motion.h2
-          className="mb-4"
-          style={{
-            fontFamily: DISPLAY,
-            fontWeight: 400,
-            fontSize: "clamp(1.7rem, 3.6vw, 2.6rem)",
-            lineHeight: 1.05,
-            color: CREAM,
-          }}
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ ...bounce, delay: 0.1 }}
+      <div className="mx-auto w-full max-w-[820px]">
+        <h2
+          id="faq-heading"
+          className="text-balance font-display text-[clamp(2rem,4.2vw,2.9rem)] font-normal leading-[1.05] text-cream"
         >
           Questions before you order
-        </motion.h2>
-
-        <motion.p
-          className="mb-10 md:mb-12 text-[15px] leading-[1.7] max-w-[460px]"
-          style={{ color: INK_DIM_FAQ, fontFamily: BODY }}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ ...bounce, delay: 0.18 }}
-        >
+        </h2>
+        <p className="mt-4 max-w-[48ch] text-pretty text-[1rem] leading-[1.7] text-cream-muted md:mt-5 md:text-[1.05rem]">
           The things people usually want to know before sending a brief.
-        </motion.p>
+        </p>
 
-        {/* Items */}
-        <div className="flex flex-col">
-          {FAQS.map((item, i) => {
-            const isOpen = openIndex === i;
+        <div className="mt-9 border-t border-line-cream md:mt-12">
+          {FAQS.map((item, index) => {
+            const isOpen = openIndex === index;
+            const triggerId = `faq-trigger-${index}`;
+            const panelId = `faq-panel-${index}`;
 
             return (
-              <motion.div
-                key={item.question}
-                className="border-b"
-                style={{ borderColor: BORDER }}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ ...bounce, delay: 0.06 * i }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  className="w-full flex items-start gap-5 py-5 text-left cursor-pointer"
-                >
-                  <span
-                    className="flex-shrink-0 text-[22px] leading-none mt-1.5 transition-transform duration-300"
-                    style={{
-                      color: CREAM,
-                      transform: isOpen ? "rotate(45deg)" : "rotate(0deg)",
-                    }}
-                    aria-hidden
+              <div key={item.question} className="border-b border-line-cream">
+                <h3>
+                  <button
+                    id={triggerId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    className="flex min-h-[64px] w-full items-start gap-4 py-5 text-left md:gap-5 md:py-6"
                   >
-                    +
-                  </span>
-                  <span
-                    className="flex-1"
-                    style={{
-                      fontFamily: DISPLAY,
-                      fontWeight: 400,
-                      fontSize: "clamp(1.02rem, 1.5vw, 1.2rem)",
-                      lineHeight: 1.3,
-                      color: CREAM,
-                    }}
-                  >
-                    {item.question}
-                  </span>
-                </button>
+                    <span
+                      aria-hidden="true"
+                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center text-[24px] leading-none text-cream transition-transform duration-300 motion-reduce:transition-none ${
+                        isOpen ? "rotate-45" : "rotate-0"
+                      }`}
+                    >
+                      +
+                    </span>
+                    <span className="flex-1 text-balance font-display text-[1.08rem] font-normal leading-[1.35] text-cream md:text-[1.22rem]">
+                      {item.question}
+                    </span>
+                  </button>
+                </h3>
 
-                <motion.div
-                  initial={false}
-                  animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                  transition={{ duration: 0.32, ease: [0.25, 1, 0.5, 1] }}
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  aria-hidden={!isOpen}
                   className="overflow-hidden"
                 >
-                  <p
-                    className="pb-6 pl-[42px] pr-4 text-[14px] md:text-[15px] leading-[1.7] max-w-[640px]"
-                    style={{ color: INK_DIM_FAQ, fontFamily: BODY }}
-                  >
-                    {item.answer}
-                  </p>
-                </motion.div>
-              </motion.div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="content"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={transition}
+                        className="overflow-hidden"
+                      >
+                        <p className="max-w-[64ch] pb-6 pl-11 pr-2 text-pretty text-[0.97rem] leading-[1.72] text-cream-muted md:pl-12 md:text-[1rem]">
+                          {item.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
             );
           })}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

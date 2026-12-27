@@ -1,0 +1,51 @@
+/**
+ * Shared brand + contact tokens for places that cannot use the CSS custom
+ * properties in src/styles/theme.css (class fallbacks, link builders, etc.).
+ * Keep the values here in sync with theme.css.
+ */
+export const COLORS = {
+  brown: "#3F1C1A",
+  cream: "#E5E1D4",
+} as const;
+
+export const FONTS = {
+  display: "'Coconat', 'Manrope', system-ui, sans-serif",
+  body: "'Manrope', system-ui, sans-serif",
+} as const;
+
+const WHATSAPP_MESSAGE = [
+  "Hi Tanzeel, I'd like a thumbnail for my next video.",
+  "",
+  "Video topic:",
+  "Channel niche:",
+  "Deadline:",
+].join("\n");
+
+const EMAIL_SUBJECT = "Thumbnail project inquiry";
+
+const EMAIL_BODY = [
+  "Hi Tanzeel,",
+  "",
+  "I'd like a thumbnail for my next video.",
+  "",
+  "Video topic:",
+  "Channel niche:",
+  "Deadline:",
+  "",
+  "Thanks,",
+].join("\n");
+
+export const CONTACT = {
+  email: "tanzeel.designs01@gmail.com",
+  whatsappHref: `https://wa.me/923286469790?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
+  emailHref: `mailto:tanzeel.designs01@gmail.com?subject=${encodeURIComponent(EMAIL_SUBJECT)}&body=${encodeURIComponent(EMAIL_BODY)}`,
+} as const;
+
+// Must stay in sync with the "sameAs" arrays in the JSON-LD block in index.html.
+export const SOCIALS = [
+  { name: "X", href: "https://x.com/Tanzeelgfx" },
+  { name: "Instagram", href: "https://www.instagram.com/tanzeelgfx/" },
+  { name: "Facebook", href: "https://www.facebook.com/Tanzeelgfx" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/tanzeelgfx/" },
+  { name: "Pinterest", href: "https://www.pinterest.com/tanzeelgfx/" },
+] as const;

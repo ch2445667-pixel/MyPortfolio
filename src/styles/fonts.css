@@ -1,8 +1,16 @@
-/* Manrope is the only Google font still in use. The other families that were
-   imported here (Bricolage Grotesque, Anton, Space Grotesk) were never
-   referenced, and each import was a third-party request to Google on every
-   page load. Removed to cut tracking and supply-chain surface. */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap');
+/* Self-hosted fonts only: no third-party requests on page load.
+
+   Manrope is a variable font (weights 200-800) used for body copy and UI.
+   Coconat Regular is the single display face used for headings; the Demi and
+   Bold cuts were unused and have been moved out of the bundle. */
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('../assets/fonts/Manrope-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
 
 @font-face {
   font-family: 'Coconat';
@@ -10,28 +18,4 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-}
-
-@font-face {
-  font-family: 'Coconat';
-  src: url('../assets/fonts/Coconat-Demi.otf') format('opentype');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Coconat';
-  src: url('../assets/fonts/Coconat-Bold.otf') format('opentype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Coconat and Manrope are bundled/loaded as webfonts, so drop the Google
-   font stacks — otherwise headings fall back to a serif while the
-   webfont is still loading. */
-:root {
-  --font-display: 'Coconat', 'Manrope', system-ui, sans-serif;
-  --font-body: 'Manrope', system-ui, sans-serif;
 }

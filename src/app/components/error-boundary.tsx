@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { COLORS, CONTACT, FONTS } from "../tokens";
 
 /**
  * Keeps one broken section from unmounting the entire page.
@@ -21,9 +22,25 @@ export class ErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <section className="w-full px-6 py-24 text-center" style={{ backgroundColor: "#3F1C1A" }}>
-          <p style={{ color: "#E5E1D4", fontFamily: "'Manrope', sans-serif" }}>
-            This section could not be displayed. Please refresh the page.
+        <section
+          role="alert"
+          className="on-dark w-full px-6 py-20 text-center"
+          style={{
+            backgroundColor: COLORS.brown,
+            color: COLORS.cream,
+            fontFamily: FONTS.body,
+          }}
+        >
+          <p className="mx-auto max-w-[52ch] text-[0.98rem] leading-[1.65]">
+            This section couldn&apos;t load. Refresh the page, or email{" "}
+            <a
+              href={`mailto:${CONTACT.email}`}
+              className="font-semibold underline underline-offset-4"
+              style={{ color: COLORS.cream }}
+            >
+              {CONTACT.email}
+            </a>
+            .
           </p>
         </section>
       );

@@ -29,3 +29,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Raw design source files (kept locally, not shipped)
+.source-assets/

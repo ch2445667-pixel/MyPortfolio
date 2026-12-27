@@ -1,51 +1,56 @@
-import { motion } from "motion/react";
-import { Navbar } from "./navbar";
-import { useParallax } from "../use-parallax";
-import { THUMBNAIL_ITEMS } from "../thumbnails";
-
-const BROWN = "#3F1C1A";
-const CREAM = "#E5E1D4";
-const CREAM_DIM = "rgba(229,225,212,0.72)";
-const CREAM_FAINT = "rgba(229,225,212,0.16)";
-const DISPLAY = "'Coconat', sans-serif";
-const BODY = "'Manrope', sans-serif";
-
-const bounce = { type: "spring", stiffness: 220, damping: 22, mass: 1 };
+import { useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
+import { THUMBNAIL_ITEMS, type Thumbnail } from "../thumbnails";
+import { ThumbnailImage } from "./ThumbnailImage";
 
 // Interleaved so the two marquee rows never show adjacent pieces side by side.
-const ROW_ONE = THUMBNAIL_ITEMS.filter((_, i) => i % 2 === 0);
-const ROW_TWO = THUMBNAIL_ITEMS.filter((_, i) => i % 2 === 1);
+const ROW_ONE = THUMBNAIL_ITEMS.filter((_, index) => index % 2 === 0);
+const ROW_TWO = THUMBNAIL_ITEMS.filter((_, index) => index % 2 === 1);
 
 const STATS = [
   { value: "200+", label: "Thumbnails designed" },
-  { value: "A/B", label: "Testing included" },
+  { value: "24h", label: "Delivery time" },
   { value: "10+", label: "Satisfied clients" },
 ];
+
+const MARQUEE_SIZES =
+  "(min-width: 1024px) 288px, (min-width: 768px) 256px, (min-width: 640px) 208px, 176px";
 
 function MarqueeRow({
   items,
   reverse = false,
 }: {
-  items: Array<{ src: string; alt: string }>;
+  items: Thumbnail[];
   reverse?: boolean;
 }) {
-  const doubled = [...items, ...items];
   return (
-    <div className="marquee-row flex w-max gap-2.5 md:gap-3 pr-2.5 md:pr-3">
-      <div className={`flex w-max gap-2.5 md:gap-3 ${reverse ? "animate-marquee-right" : "animate-marquee-left"}`}>
-        {doubled.map((item, i) => (
+    <div className="marquee-row overflow-hidden">
+      <div
+        className={`marquee-track flex w-max ${
+          reverse ? "marquee-track--right" : "marquee-track--left"
+        }`}
+      >
+        {[0, 1].map((copy) => (
           <div
-            key={`${item.src}-${i}`}
-            className="w-56 md:w-72 shrink-0 overflow-hidden rounded-md md:rounded-lg"
-            style={{ aspectRatio: "16 / 9", border: `1px solid ${CREAM_FAINT}` }}
+            key={copy}
+            className="flex shrink-0 gap-2.5 pr-2.5 md:gap-3 md:pr-3"
           >
-            <img
-              src={item.src}
-              alt={item.alt}
-              className="w-full h-full object-cover"
-              draggable={false}
-              loading="lazy"
-            />
+            {items.map((item) => (
+              <div
+                key={`${item.id}-${copy}`}
+                className="aspect-video w-44 shrink-0 overflow-hidden rounded-lg border border-line-cream bg-brown sm:w-52 md:w-64 lg:w-72"
+              >
+                <ThumbnailImage
+                  item={item}
+                  sizes={MARQUEE_SIZES}
+                  loading="eager"
+                  decoding="async"
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ))}
           </div>
         ))}
       </div>
@@ -54,94 +59,98 @@ function MarqueeRow({
 }
 
 export function HeroSection() {
-  const { ref, y } = useParallax(70);
+  const prefersReducedMotion = useReducedMotion();
+  // null = follow the system motion preference; otherwise the visitor chose.
+  const [motionChoice, setMotionChoice] = useState<"play" | "pause" | null>(
+    null
+  );
+  const isPaused =
+    motionChoice === null
+      ? Boolean(prefersReducedMotion)
+      : motionChoice === "pause";
 
   return (
-    <div
-      ref={ref}
-      className="relative w-full overflow-hidden flex flex-col"
-      style={{ backgroundColor: BROWN, fontFamily: BODY }}
+    <section
+      id="hero"
+      aria-labelledby="hero-heading"
+      className="on-dark relative w-full overflow-hidden bg-brown font-body text-cream"
     >
-      <Navbar />
-
-      <motion.div
-        className="relative flex flex-col items-center px-6 pt-36 md:pt-40 pb-0 text-center"
-        style={{ y }}
-      >
-        {/* Headline */}
-        <motion.h1
-          className="max-w-[15ch]"
-          style={{
-            fontFamily: DISPLAY,
-            fontWeight: 400,
-            fontSize: "clamp(2.2rem, 5.6vw, 4.2rem)",
-            lineHeight: 1.04,
-            letterSpacing: "0",
-            color: CREAM,
-          }}
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...bounce, delay: 0.2 }}
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-28 text-center sm:px-6 sm:pt-32 md:pb-10 md:pt-40">
+        <h1
+          id="hero-heading"
+          className="max-w-[15ch] text-balance font-display text-[clamp(2.35rem,6.2vw,4.4rem)] font-normal leading-[1.03] tracking-normal text-cream"
         >
           Your videos deserve to be clicked.
-        </motion.h1>
+        </h1>
 
-        {/* Stats */}
-        <motion.div
-          className="flex items-stretch justify-center gap-8 md:gap-14 mt-10 md:mt-12"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...bounce, delay: 0.65 }}
-        >
-          {STATS.map((stat, i) => (
-            <div key={stat.label} className="flex items-stretch gap-8 md:gap-14">
-              {i > 0 && (
-                <div
-                  aria-hidden
-                  className="w-px self-stretch"
-                  style={{ backgroundColor: CREAM_FAINT }}
-                />
-              )}
-              <div className="flex flex-col items-center gap-1.5">
-                <span
-                  style={{
-                    fontFamily: DISPLAY,
-                    fontWeight: 400,
-                    fontSize: "clamp(1.5rem, 3vw, 2.1rem)",
-                    lineHeight: 1,
-                    color: CREAM,
-                  }}
-                >
-                  {stat.value}
-                </span>
-                <span
-                  style={{
-                    color: CREAM_DIM,
-                    fontFamily: BODY,
-                    fontWeight: 500,
-                    fontSize: "0.78rem",
-                  }}
-                >
-                  {stat.label}
-                </span>
-              </div>
+        <p className="mt-5 max-w-[56ch] text-pretty text-[0.98rem] leading-[1.7] text-cream-muted sm:text-[1.05rem] md:mt-6">
+          I&apos;m Muhammad Tanzeel, a YouTube thumbnail designer. I design
+          every thumbnail like a mini ad with one job: making the right viewer
+          stop and click.
+        </p>
+
+        <div className="mt-7 flex w-full flex-col items-stretch justify-center gap-2.5 sm:w-auto sm:flex-row sm:items-center md:mt-8">
+          <a
+            href="#contact"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cream px-6 text-[0.94rem] font-semibold text-brown transition-colors hover:bg-[#f2eee4]"
+          >
+            Start a project
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href="#work"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line-cream-strong px-6 text-[0.94rem] font-semibold text-cream transition-colors hover:bg-cream hover:text-brown"
+          >
+            See recent work
+            <ArrowDown className="h-4 w-4" aria-hidden />
+          </a>
+        </div>
+
+        <dl className="mt-9 flex w-full max-w-[620px] items-stretch justify-center md:mt-11">
+          {STATS.map((stat, index) => (
+            <div
+              key={stat.label}
+              className={`flex min-w-0 flex-1 flex-col-reverse items-center gap-1.5 px-2 sm:px-5 md:px-8 ${
+                index > 0 ? "border-l border-line-cream" : ""
+              }`}
+            >
+              <dt className="text-[0.76rem] font-medium leading-[1.35] text-cream-muted sm:text-[0.82rem]">
+                {stat.label}
+              </dt>
+              <dd className="font-display text-[clamp(1.45rem,3vw,2.05rem)] leading-none text-cream">
+                {stat.value}
+              </dd>
             </div>
           ))}
-        </motion.div>
-      </motion.div>
+        </dl>
+      </div>
 
-      {/* Thumbnail marquee */}
-      <motion.div
-        className="marquee-mask relative w-screen max-w-[100vw] mt-12 md:mt-16 pb-14 md:pb-20"
-        initial={{ opacity: 0, y: 60 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ ...bounce, delay: 0.7 }}
-      >
-        <div className="flex flex-col gap-3 md:gap-3.5 overflow-hidden">
+      <div className="pb-8 md:pb-12">
+        <div
+          aria-hidden="true"
+          data-paused={isPaused ? "true" : "false"}
+          data-user-play={motionChoice === "play" ? "true" : "false"}
+          className="marquee marquee-mask flex flex-col gap-2.5 overflow-hidden md:gap-3.5"
+        >
           <MarqueeRow items={ROW_ONE} />
           <MarqueeRow items={ROW_TWO} reverse />
         </div>
-      </motion.div>
-    </div>
+
+        <div className="mx-auto mt-4 flex max-w-[1400px] justify-center px-5 sm:px-6 md:mt-5 md:justify-end md:px-12">
+          <button
+            type="button"
+            onClick={() => setMotionChoice(isPaused ? "play" : "pause")}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-cream-strong px-4 text-[0.82rem] font-medium text-cream transition-colors hover:bg-cream hover:text-brown"
+          >
+            {isPaused ? (
+              <Play className="h-4 w-4" aria-hidden />
+            ) : (
+              <Pause className="h-4 w-4" aria-hidden />
+            )}
+            {isPaused ? "Play motion" : "Pause motion"}
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }

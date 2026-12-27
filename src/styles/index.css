@@ -2,37 +2,151 @@
 @import './tailwind.css';
 @import './theme.css';
 
-::selection {
-  background-color: #3F1C1A;
-  color: #E5E1D4;
+/* Focus ring colour follows the surface: brown on cream, cream on brown. */
+.on-light {
+  --tg-focus-ring: var(--tg-brown);
 }
 
-/* Thumbnail marquee (hero) */
+.on-dark {
+  --tg-focus-ring: var(--tg-cream);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tg-focus-ring, var(--tg-brown));
+  outline-offset: 3px;
+}
+
+#main:focus {
+  outline: none;
+}
+
+/* Selection flips on dark sections so selected text never disappears. */
+::selection {
+  background-color: var(--tg-brown);
+  color: var(--tg-cream);
+}
+
+.on-dark ::selection {
+  background-color: var(--tg-cream);
+  color: var(--tg-brown);
+}
+
+/* Skip link: off-screen until focused, then a pill above the navbar. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 1rem;
+  border: 1px solid rgba(63, 28, 26, 0.35);
+  border-radius: 999px;
+  background-color: var(--tg-cream);
+  color: var(--tg-brown);
+  font-family: var(--tg-font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  transform: translateY(calc(-100% - 1.5rem));
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Fixed pill navbar: keep anchored sections clear of it. */
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Thumbnail marquee (the page's only authored ambient motion). */
 @keyframes marquee-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 @keyframes marquee-right {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.animate-marquee-left {
-  animation: marquee-left 30s linear infinite;
+.marquee-track {
+  animation-duration: 48s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
 }
 
-.animate-marquee-right {
-  animation: marquee-right 34s linear infinite;
+.marquee-track--left {
+  animation-name: marquee-left;
+}
+
+.marquee-track--right {
+  animation-name: marquee-right;
+  animation-duration: 54s;
+}
+
+.marquee[data-paused='true'] .marquee-track {
+  animation-play-state: paused;
 }
 
 .marquee-mask {
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
 }
 
-/* Each row pauses independently, so hovering one row leaves the other moving */
-.marquee-row:hover .animate-marquee-left,
-.marquee-row:hover .animate-marquee-right {
-  animation-play-state: paused;
+/* Desktop pointer hover pauses only the hovered row, unless the visitor has
+   explicitly chosen to play motion. */
+@media (hover: hover) and (pointer: fine) {
+  .marquee[data-paused='false'][data-user-play='false']
+    .marquee-row:hover
+    .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Lightbox backdrop. */
+.lightbox-overlay {
+  background-color: rgba(23, 9, 8, 0.86);
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* Rows start paused for visitors who ask for less motion. They only run if
+     the visitor presses "Play motion" (which flips data-paused to false). */
+  .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee[data-paused='false'] .marquee-track {
+    animation-play-state: running;
+  }
 }
