@@ -2,27 +2,28 @@ import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 import { CONTACT, SOCIALS } from "../tokens";
 
 /**
- * Closing CTA + footer: the original centred footer layout (headline,
- * subline, two contact buttons, social text links, legal row) set on the
- * brand brown instead of cream. It is also the page's #contact target, so the
- * navbar "Contact" link and the Work banner CTA scroll straight here.
+ * Closing CTA + footer. The CTA keeps the original centred layout on cream
+ * (headline, subline, WhatsApp + email buttons); the social links and legal
+ * row live in a separate brown bottom bar. The footer is also the page's
+ * #contact target, so the navbar "Contact" link and the Work banner CTA
+ * scroll straight here.
  */
 export function FooterSection() {
   return (
     <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="on-dark w-full border-t border-line-cream bg-brown px-5 pb-6 pt-16 font-body text-cream sm:px-6 md:px-12 md:pb-8 md:pt-24"
+      className="on-light w-full bg-cream font-body text-brown"
     >
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center text-center">
+      <div className="footer-cta mx-auto flex w-full max-w-[1200px] flex-col items-center px-5 pb-14 pt-16 text-center sm:px-6 md:pb-20 md:pt-24">
         <h2
           id="contact-heading"
-          className="max-w-[18ch] text-balance font-display text-[clamp(2.1rem,5.4vw,4rem)] font-normal leading-[1.06] text-cream"
+          className="max-w-[18ch] text-balance font-display text-[clamp(2.1rem,5.4vw,4rem)] font-normal leading-[1.06] text-brown"
         >
           Ready for a thumbnail that gets clicked?
         </h2>
 
-        <p className="mt-4 max-w-[46ch] text-pretty text-[14px] leading-[1.65] text-cream-muted md:text-[15px]">
+        <p className="mt-4 max-w-[46ch] text-pretty text-[14px] leading-[1.65] text-ink-muted md:text-[15px]">
           Send me your video topic and let&apos;s build a thumbnail that makes
           people stop scrolling and press play.
         </p>
@@ -32,7 +33,7 @@ export function FooterSection() {
             href={CONTACT.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cream px-5 text-[0.9rem] font-medium text-brown transition-colors hover:bg-[#f2eee4] sm:gap-2.5 sm:px-6"
+            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brown px-5 text-[0.9rem] font-medium text-cream transition-colors hover:bg-[#572825] sm:gap-2.5 sm:px-6"
           >
             <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
             Message me on WhatsApp
@@ -44,7 +45,7 @@ export function FooterSection() {
 
           <a
             href={CONTACT.emailHref}
-            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line-cream-strong px-5 text-[0.9rem] font-medium text-cream transition-colors hover:bg-cream hover:text-brown sm:gap-2.5 sm:px-6"
+            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line-dark-strong px-5 text-[0.9rem] font-medium text-brown transition-colors hover:bg-brown hover:text-cream sm:gap-2.5 sm:px-6"
           >
             <Mail className="h-4 w-4 shrink-0" aria-hidden />
             Send me an email
@@ -54,33 +55,37 @@ export function FooterSection() {
             />
           </a>
         </div>
+      </div>
 
-        <nav
-          aria-label="Social profiles"
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-5 md:mt-10"
-        >
-          {SOCIALS.map((social) => (
-            <a
-              key={social.name}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer me"
-              className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-1 text-[0.85rem] font-medium text-cream-muted transition-colors hover:text-cream"
-            >
-              {social.name}
-              <span
-                aria-hidden="true"
-                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+      <div className="footer-bar on-dark bg-brown text-cream">
+        <div className="mx-auto w-full max-w-[1200px] px-5 pb-6 pt-3 sm:px-6 md:px-12 md:pb-7">
+          <nav
+            aria-label="Social profiles"
+            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-5"
+          >
+            {SOCIALS.map((social) => (
+              <a
+                key={social.name}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer me"
+                className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-1 text-[0.85rem] font-medium text-cream-muted transition-colors hover:text-cream"
               >
-                &uarr;
-              </span>
-            </a>
-          ))}
-        </nav>
+                {social.name}
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                >
+                  &uarr;
+                </span>
+              </a>
+            ))}
+          </nav>
 
-        <div className="mt-9 flex w-full flex-col items-start justify-between gap-1.5 border-t border-line-cream pt-5 text-[0.78rem] text-cream-muted sm:flex-row sm:items-center md:mt-11">
-          <span>&copy; 2026 Tanzeelgfx</span>
-          <span>Designed and built by Tanzeel</span>
+          <div className="mt-2.5 flex flex-col items-start justify-between gap-1.5 border-t border-line-cream pt-4 text-[0.78rem] text-cream-muted sm:flex-row sm:items-center">
+            <span>&copy; 2026 Tanzeelgfx</span>
+            <span>Designed and built by Tanzeel</span>
+          </div>
         </div>
       </div>
     </footer>
