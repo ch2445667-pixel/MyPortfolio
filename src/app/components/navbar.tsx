@@ -146,7 +146,7 @@ export function Navbar() {
                 draggable={false}
                 className="h-10 w-10 rounded-[8px] object-cover object-[50%_30%] sm:h-11 sm:w-11 sm:rounded-[10px]"
               />
-              <span className="hidden whitespace-nowrap bg-gradient-brand bg-clip-text font-display text-[1.1rem] leading-none text-transparent min-[360px]:inline sm:text-[1.3rem]">
+              <span className="hidden -mb-[0.22em] whitespace-nowrap bg-gradient-brand bg-clip-text pb-[0.22em] font-display text-[1.1rem] leading-none text-transparent min-[360px]:inline-block sm:text-[1.3rem]">
                 Tanzeelgfx
               </span>
             </a>

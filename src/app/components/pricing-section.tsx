@@ -124,7 +124,7 @@ export function PricingSection() {
                 </div>
 
                 <p className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                  <span className="text-[2.3rem] font-bold leading-none tracking-[-0.03em] text-ink tabular-nums">
+                  <span className="font-display text-[2.3rem] font-normal leading-none tracking-[-0.01em] text-ink tabular-nums">
                     {plan.price}
                   </span>
                   <span className="text-[0.78rem] font-semibold text-ink-muted">
