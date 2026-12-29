@@ -36,7 +36,7 @@ function MarqueeRow({
             {items.map((item) => (
               <div
                 key={`${item.id}-${copy}`}
-                className="aspect-video w-44 shrink-0 overflow-hidden rounded-lg border border-line-cream bg-brown sm:w-52 md:w-64 lg:w-72"
+                className="aspect-video w-44 shrink-0 overflow-hidden rounded-lg border border-white/20 bg-white/10 sm:w-52 md:w-64 lg:w-72"
               >
                 <ThumbnailImage
                   item={item}
@@ -60,17 +60,17 @@ export function HeroSection() {
     <section
       id="hero"
       aria-labelledby="hero-heading"
-      className="on-dark relative w-full overflow-hidden bg-brown font-body text-cream"
+      className="on-dark relative w-full overflow-hidden bg-gradient-brand font-body text-white"
     >
       <div className="mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-24 text-center sm:px-6 sm:pt-28 md:pb-10 md:pt-32">
         <h1
           id="hero-heading"
-          className="max-w-[15ch] text-balance font-display text-[clamp(2.35rem,6.2vw,4.4rem)] font-normal leading-[1.03] tracking-normal text-cream"
+          className="max-w-[15ch] text-balance font-display text-[clamp(2.35rem,6.2vw,4.4rem)] font-normal leading-[1.03] tracking-normal text-white"
         >
           Your videos deserve to be clicked.
         </h1>
 
-        <p className="mt-5 max-w-[56ch] text-pretty text-[0.98rem] leading-[1.7] text-cream-muted sm:text-[1.05rem] md:mt-6">
+        <p className="mt-5 max-w-[56ch] text-pretty text-[0.98rem] leading-[1.55] text-white-muted sm:text-[1.05rem] md:mt-6">
           I&apos;m Muhammad Tanzeel, a YouTube thumbnail designer. I turn
           your video&apos;s best idea into a thumbnail the right viewer wants
           to open.
@@ -81,13 +81,13 @@ export function HeroSection() {
             <div
               key={stat.label}
               className={`flex min-w-0 flex-1 flex-col-reverse items-center gap-1.5 px-2 sm:px-5 md:px-8 ${
-                index > 0 ? "border-l border-line-cream" : ""
+                index > 0 ? "border-l border-white/20" : ""
               }`}
             >
-              <dt className="text-[0.76rem] font-medium leading-[1.35] text-cream-muted sm:text-[0.82rem]">
+              <dt className="text-[0.76rem] font-medium leading-[1.35] text-white-muted sm:text-[0.82rem]">
                 {stat.label}
               </dt>
-              <dd className="font-display text-[clamp(1.45rem,3vw,2.05rem)] leading-none text-cream">
+              <dd className="font-display text-[clamp(1.45rem,3vw,2.05rem)] leading-none text-white">
                 {stat.value}
               </dd>
             </div>

@@ -26,17 +26,18 @@ export class ErrorBoundary extends Component<
           role="alert"
           className="on-dark w-full px-6 py-20 text-center"
           style={{
-            backgroundColor: COLORS.brown,
-            color: COLORS.cream,
+            backgroundColor: COLORS.gradientTo,
+            backgroundImage: `linear-gradient(135deg, ${COLORS.gradientFrom}, ${COLORS.gradientTo})`,
+            color: COLORS.white,
             fontFamily: FONTS.body,
           }}
         >
-          <p className="mx-auto max-w-[52ch] text-[0.98rem] leading-[1.65]">
+          <p className="mx-auto max-w-[52ch] text-[0.98rem] leading-[1.5]">
             This section couldn&apos;t load. Refresh the page, or email{" "}
             <a
               href={`mailto:${CONTACT.email}`}
               className="font-semibold underline underline-offset-4"
-              style={{ color: COLORS.cream }}
+              style={{ color: COLORS.white }}
             >
               {CONTACT.email}
             </a>

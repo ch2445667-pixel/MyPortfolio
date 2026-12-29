@@ -19,7 +19,7 @@ const LIGHTBOX_SIZES =
   "(min-width: 1088px) 1040px, (min-width: 640px) 88vw, 92vw";
 
 const ROUND_BUTTON =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cream text-brown shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-colors hover:bg-[#f2eee4]";
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-white shadow-[0_10px_28px_rgba(0,0,0,0.4)] transition-[filter] hover:brightness-110";
 
 function WorkCard({
   item,
@@ -33,7 +33,7 @@ function WorkCard({
       type="button"
       onClick={(event) => onOpen(event.currentTarget)}
       aria-haspopup="dialog"
-      className="work-card group relative block aspect-video w-full overflow-hidden rounded-xl border border-line-dark bg-brown"
+      className="work-card group relative block aspect-video w-full overflow-hidden rounded-xl border border-white/15 bg-ink"
     >
       <ThumbnailImage
         item={item}
@@ -44,7 +44,7 @@ function WorkCard({
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-cream/95 text-brown opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-ink opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         <Maximize2 className="h-3.5 w-3.5" />
       </span>
@@ -146,17 +146,17 @@ export function PortfolioSection() {
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="on-light relative w-full bg-cream px-5 py-20 font-body text-brown sm:px-6 md:px-12 md:py-28"
+      className="on-light relative w-full bg-ink px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1400px]">
         <div className="max-w-[660px]">
           <h2
             id="work-heading"
-            className="max-w-[19ch] text-balance font-display text-[clamp(2.05rem,4.6vw,3.5rem)] font-normal leading-[1.05] text-brown"
+            className="max-w-[19ch] text-balance font-display text-[clamp(2.05rem,4.6vw,3.5rem)] font-normal leading-[1.05] text-white"
           >
             Made to stop the scroll.
           </h2>
-          <p className="mt-4 max-w-[56ch] text-pretty text-[1rem] leading-[1.7] text-ink-muted md:mt-5 md:text-[1.05rem]">
+          <p className="mt-4 max-w-[56ch] text-pretty text-[1rem] leading-[1.55] text-white-muted md:mt-5 md:text-[1.05rem]">
             Recent thumbnails I&apos;ve designed for creators. Click any one to
             see it full size.
           </p>
@@ -176,18 +176,18 @@ export function PortfolioSection() {
           ))}
         </ul>
 
-        <div className="on-dark mt-14 flex flex-col items-start gap-6 rounded-[1.75rem] bg-brown p-6 text-cream sm:p-8 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10">
+        <div className="on-dark mt-14 flex flex-col items-start gap-6 rounded-[1.75rem] bg-gradient-brand p-6 text-white sm:p-8 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10">
           <div className="max-w-[46ch]">
-            <h3 className="text-balance font-display text-[1.55rem] font-normal leading-[1.12] text-cream sm:text-[1.9rem]">
+            <h3 className="text-balance font-display text-[1.55rem] font-normal leading-[1.12] text-white sm:text-[1.9rem]">
               Got a video coming up?
             </h3>
-            <p className="mt-2 text-pretty text-[0.96rem] leading-[1.65] text-cream-muted sm:text-[1.02rem]">
+            <p className="mt-2 text-pretty text-[0.96rem] leading-[1.5] text-white-muted sm:text-[1.02rem]">
               Send me the topic. I&apos;ll bring the thumbnail idea.
             </p>
           </div>
           <a
             href="#contact"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-cream px-6 text-[0.94rem] font-semibold text-brown transition-colors hover:bg-[#f2eee4]"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[0.94rem] font-semibold text-white transition-colors hover:bg-ink-soft"
           >
             Start a project
             <ArrowRight className="h-4 w-4" aria-hidden />
@@ -217,7 +217,7 @@ export function PortfolioSection() {
                 onKeyDown={handleDialogKeyDown}
                 className="relative w-full max-w-[1040px]"
               >
-                <div className="aspect-video w-full overflow-hidden rounded-xl border border-line-cream bg-brown shadow-[0_30px_80px_rgba(0,0,0,0.45)]">
+                <div className="aspect-video w-full overflow-hidden rounded-xl border border-white/20 bg-ink shadow-[0_30px_80px_rgba(0,0,0,0.45)]">
                   <ThumbnailImage
                     item={activeItem}
                     sizes={LIGHTBOX_SIZES}

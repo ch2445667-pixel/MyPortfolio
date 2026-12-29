@@ -2,17 +2,24 @@
 @import './tailwind.css';
 @import './theme.css';
 
-/* Focus ring colour follows the surface: brown on cream, cream on brown. */
-.on-light {
-  --tg-focus-ring: var(--tg-brown);
+/* Brand gradient: used on full-bleed surfaces and buttons only. */
+@utility bg-gradient-brand {
+  background-color: var(--tg-grad-to);
+  background-image: linear-gradient(135deg, var(--tg-grad-from) 0%, var(--tg-grad-to) 100%);
 }
 
+/* Focus ring colour follows the surface: white on ink/gradient, ink on white. */
+.on-light,
 .on-dark {
-  --tg-focus-ring: var(--tg-cream);
+  --tg-focus-ring: var(--tg-white);
+}
+
+.on-white {
+  --tg-focus-ring: var(--tg-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--tg-focus-ring, var(--tg-brown));
+  outline: 2px solid var(--tg-focus-ring, var(--tg-ink));
   outline-offset: 3px;
 }
 
@@ -20,15 +27,16 @@
   outline: none;
 }
 
-/* Selection flips on dark sections so selected text never disappears. */
+/* Selection: blue by default (white navbar), white on ink and gradient. */
 ::selection {
-  background-color: var(--tg-brown);
-  color: var(--tg-cream);
+  background-color: var(--tg-grad-to);
+  color: var(--tg-white);
 }
 
+.on-light ::selection,
 .on-dark ::selection {
-  background-color: var(--tg-cream);
-  color: var(--tg-brown);
+  background-color: var(--tg-white);
+  color: var(--tg-ink);
 }
 
 /* Skip link: off-screen until focused, then a pill above the navbar. */
@@ -41,10 +49,10 @@
   min-height: 44px;
   align-items: center;
   padding: 0 1rem;
-  border: 1px solid rgba(63, 28, 26, 0.35);
+  border: 1px solid rgba(29, 30, 35, 0.15);
   border-radius: 999px;
-  background-color: var(--tg-cream);
-  color: var(--tg-brown);
+  background-color: var(--tg-white);
+  color: var(--tg-ink);
   font-family: var(--tg-font-body);
   font-size: 0.9rem;
   font-weight: 600;
@@ -113,7 +121,7 @@
 /* Work cards: the whole card lifts slightly on hover (fine pointer only) and
    on keyboard focus, instead of zooming the image inside it. */
 .work-card {
-  box-shadow: 0 18px 36px -24px rgba(63, 28, 26, 0.45);
+  box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.55);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -125,20 +133,20 @@
 
   .work-card:focus-visible {
     transform: translateY(-6px) scale(1.02);
-    box-shadow: 0 28px 48px -24px rgba(63, 28, 26, 0.55);
+    box-shadow: 0 28px 48px -24px rgba(0, 0, 0, 0.65);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .work-card:hover {
     transform: translateY(-6px) scale(1.02);
-    box-shadow: 0 28px 48px -24px rgba(63, 28, 26, 0.55);
+    box-shadow: 0 28px 48px -24px rgba(0, 0, 0, 0.65);
   }
 }
 
 /* Lightbox backdrop. */
 .lightbox-overlay {
-  background-color: rgba(23, 9, 8, 0.86);
+  background-color: rgba(13, 14, 18, 0.9);
   overscroll-behavior: contain;
 }
 

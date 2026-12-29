@@ -13,10 +13,10 @@ const NAV_LINKS = [
 const SECTION_IDS = ["hero", ...NAV_LINKS.map((link) => link.id)] as const;
 
 /**
- * Top bar: a compact cream rounded-rectangle bar resting on the brown hero
+ * Top bar: a compact white rounded-rectangle bar resting on the gradient hero
  * (the header itself is transparent, so the hero colour runs to the top of
  * the page). Logo + wordmark sit on the left, section links across the
- * middle and a brown "Let's work" button on the right. It is positioned
+ * middle and a gradient "Let's work" button on the right. It is positioned
  * absolutely at the top of the page (not fixed or sticky), so it scrolls
  * away with the hero instead of following the reader.
  */
@@ -114,7 +114,7 @@ export function Navbar() {
     <header className="absolute inset-x-0 top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
       <div
         ref={headerRef}
-        className="navbar-bar on-light mx-auto w-full max-w-[960px] rounded-[10px] bg-cream text-brown shadow-[0_12px_32px_rgba(23,9,8,0.28)] sm:rounded-[12px]"
+        className="navbar-bar on-white mx-auto w-full max-w-[960px] rounded-[10px] bg-white text-ink shadow-[0_12px_32px_rgba(0,0,0,0.25)] sm:rounded-[12px]"
       >
         <nav
           aria-label="Primary"
@@ -125,7 +125,7 @@ export function Navbar() {
               href="#hero"
               onClick={closeMenu}
               aria-label="Tanzeelgfx, back to top"
-              className="flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-[8px] text-brown sm:gap-2"
+              className="flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-[8px] text-ink sm:gap-2"
             >
               <img
                 src={logoImg}
@@ -135,7 +135,7 @@ export function Navbar() {
                 draggable={false}
                 className="h-10 w-10 rounded-[8px] object-cover object-[50%_30%] sm:h-11 sm:w-11 sm:rounded-[10px]"
               />
-              <span className="hidden whitespace-nowrap font-display text-[1.1rem] leading-none text-brown min-[360px]:inline sm:text-[1.3rem]">
+              <span className="hidden whitespace-nowrap font-display text-[1.1rem] leading-none text-ink min-[360px]:inline sm:text-[1.3rem]">
                 Tanzeelgfx
               </span>
             </a>
@@ -150,8 +150,8 @@ export function Navbar() {
                       aria-current={isActive ? "location" : undefined}
                       className={`inline-flex min-h-11 items-center rounded-[8px] px-3 text-[0.9rem] font-medium transition-colors lg:px-3.5 lg:text-[0.92rem] ${
                         isActive
-                          ? "text-brown underline decoration-brown/60 decoration-2 underline-offset-[9px]"
-                          : "text-ink-muted hover:bg-brown/5 hover:text-brown"
+                          ? "text-ink underline decoration-ink/60 decoration-2 underline-offset-[9px]"
+                          : "text-ink-muted hover:bg-ink/5 hover:text-ink"
                       }`}
                     >
                       {link.label}
@@ -165,7 +165,7 @@ export function Navbar() {
               <a
                 href="#contact"
                 onClick={closeMenu}
-                className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-brown px-3.5 text-[0.85rem] font-semibold text-cream transition-colors hover:bg-[#572825] sm:gap-2 sm:px-5 sm:text-[0.9rem]"
+                className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-gradient-brand px-3.5 text-[0.85rem] font-semibold text-white transition-[filter] hover:brightness-110 sm:gap-2 sm:px-5 sm:text-[0.9rem]"
               >
                 Let&apos;s work
                 <ArrowRight
@@ -181,7 +181,7 @@ export function Navbar() {
                 aria-expanded={menuOpen}
                 aria-controls="mobile-menu"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-line-dark-strong text-brown transition-colors hover:bg-brown hover:text-cream md:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-ink/25 text-ink transition-colors hover:border-transparent hover:bg-gradient-brand hover:text-white md:hidden"
               >
                 {menuOpen ? (
                   <X className="h-5 w-5" aria-hidden />
@@ -194,7 +194,7 @@ export function Navbar() {
 
           <div
             id="mobile-menu"
-            className={`${menuOpen ? "block" : "hidden"} mt-2.5 border-t border-line-dark pt-2.5 md:hidden`}
+            className={`${menuOpen ? "block" : "hidden"} mt-2.5 border-t border-ink/10 pt-2.5 md:hidden`}
           >
             <ul className="flex flex-col gap-1">
               {NAV_LINKS.map((link) => {
@@ -207,8 +207,8 @@ export function Navbar() {
                       aria-current={isActive ? "location" : undefined}
                       className={`flex min-h-12 items-center rounded-[10px] px-4 text-[0.98rem] font-medium transition-colors ${
                         isActive
-                          ? "bg-brown text-cream"
-                          : "text-ink-muted hover:bg-brown/5 hover:text-brown"
+                          ? "bg-gradient-brand text-white"
+                          : "text-ink-muted hover:bg-ink/5 hover:text-ink"
                       }`}
                     >
                       {link.label}

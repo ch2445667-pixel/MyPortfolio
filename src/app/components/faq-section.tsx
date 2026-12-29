@@ -40,27 +40,27 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="on-dark w-full bg-brown px-5 py-20 font-body text-cream sm:px-6 md:px-8 md:py-28"
+      className="on-dark w-full bg-gradient-brand px-5 py-20 font-body text-white sm:px-6 md:px-8 md:py-28"
     >
       <div className="mx-auto w-full max-w-[820px]">
         <h2
           id="faq-heading"
-          className="text-balance font-display text-[clamp(2rem,4.2vw,2.9rem)] font-normal leading-[1.05] text-cream"
+          className="text-balance font-display text-[clamp(2rem,4.2vw,2.9rem)] font-normal leading-[1.05] text-white"
         >
           Questions before you order
         </h2>
-        <p className="mt-4 max-w-[48ch] text-pretty text-[1rem] leading-[1.7] text-cream-muted md:mt-5 md:text-[1.05rem]">
+        <p className="mt-4 max-w-[48ch] text-pretty text-[1rem] leading-[1.55] text-white-muted md:mt-5 md:text-[1.05rem]">
           The things people usually want to know before sending a brief.
         </p>
 
-        <div className="mt-9 border-t border-line-cream md:mt-12">
+        <div className="mt-9 border-t border-white/20 md:mt-12">
           {FAQS.map((item, index) => {
             const isOpen = openIndex === index;
             const triggerId = `faq-trigger-${index}`;
             const panelId = `faq-panel-${index}`;
 
             return (
-              <div key={item.question} className="border-b border-line-cream">
+              <div key={item.question} className="border-b border-white/20">
                 <h3>
                   <button
                     id={triggerId}
@@ -72,13 +72,13 @@ export function FaqSection() {
                   >
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center text-[24px] leading-none text-cream transition-transform duration-300 motion-reduce:transition-none ${
+                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center text-[24px] leading-none text-white transition-transform duration-300 motion-reduce:transition-none ${
                         isOpen ? "rotate-45" : "rotate-0"
                       }`}
                     >
                       +
                     </span>
-                    <span className="flex-1 text-balance font-display text-[1.08rem] font-normal leading-[1.35] text-cream md:text-[1.22rem]">
+                    <span className="flex-1 text-balance font-display text-[1.08rem] font-normal leading-[1.3] text-white md:text-[1.22rem]">
                       {item.question}
                     </span>
                   </button>
@@ -101,7 +101,7 @@ export function FaqSection() {
                         transition={transition}
                         className="overflow-hidden"
                       >
-                        <p className="max-w-[64ch] pb-6 pl-11 pr-2 text-pretty text-[0.97rem] leading-[1.72] text-cream-muted md:pl-12 md:text-[1rem]">
+                        <p className="max-w-[64ch] pb-6 pl-11 pr-2 text-pretty text-[0.97rem] leading-[1.55] text-white-muted md:pl-12 md:text-[1rem]">
                           {item.answer}
                         </p>
                       </motion.div>

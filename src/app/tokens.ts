@@ -4,8 +4,10 @@
  * Keep the values here in sync with theme.css.
  */
 export const COLORS = {
-  brown: "#3F1C1A",
-  cream: "#E5E1D4",
+  ink: "#1D1E23",
+  white: "#FFFFFF",
+  gradientFrom: "#576AF7",
+  gradientTo: "#3347F4",
 } as const;
 
 export const FONTS = {

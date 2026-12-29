@@ -37,7 +37,7 @@ export function ThumbnailImage({
         role={decorative ? undefined : "img"}
         aria-label={decorative ? undefined : altText}
         aria-hidden={decorative ? true : undefined}
-        className={`flex items-center justify-center bg-brown text-cream ${className}`}
+        className={`flex items-center justify-center bg-white/15 text-white ${className}`}
       >
         <ImageOff aria-hidden className="h-7 w-7 opacity-70" />
       </div>

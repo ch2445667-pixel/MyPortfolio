@@ -1,35 +1,32 @@
-/* Brand tokens for the warm brown + cream editorial palette.
+/* Brand tokens: electric blue gradient + ink black + white.
+   - Gradient (#576AF7 → #3347F4) is used on full-bleed surfaces and buttons.
+   - Ink (#1D1E23, the site's "black") replaces the old cream surface; text on
+     it is white.
+   - The navbar sits on white with ink text.
    Values are mirrored in src/app/tokens.ts for the few places that need raw
    values (contact link builders, inline error-boundary styles). */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --tg-brown: #3f1c1a;
-  --tg-cream: #e5e1d4;
+  --tg-grad-from: #576af7;
+  --tg-grad-to: #3347f4;
+  --tg-ink: #1d1e23;
+  --tg-ink-soft: #2a2c33;
+  --tg-white: #ffffff;
 
-  /* Body copy: muted ink on cream and muted cream on brown both clear 4.5:1. */
-  --tg-ink-muted: rgba(63, 28, 26, 0.76);
-  --tg-cream-muted: rgba(229, 225, 212, 0.74);
-
-  /* Hairlines separate content; strong lines frame interactive controls. */
-  --tg-line-dark: rgba(63, 28, 26, 0.16);
-  --tg-line-dark-strong: rgba(63, 28, 26, 0.6);
-  --tg-line-cream: rgba(229, 225, 212, 0.16);
-  --tg-line-cream-strong: rgba(229, 225, 212, 0.5);
+  /* Secondary copy: ink on the white navbar, white on ink and gradient. */
+  --tg-ink-muted: rgba(29, 30, 35, 0.68);
+  --tg-white-muted: rgba(255, 255, 255, 0.76);
 
   --tg-font-display: 'Coconat', 'Manrope', system-ui, sans-serif;
   --tg-font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @theme inline {
-  --color-brown: var(--tg-brown);
-  --color-cream: var(--tg-cream);
+  --color-ink: var(--tg-ink);
+  --color-ink-soft: var(--tg-ink-soft);
   --color-ink-muted: var(--tg-ink-muted);
-  --color-cream-muted: var(--tg-cream-muted);
-  --color-line-dark: var(--tg-line-dark);
-  --color-line-dark-strong: var(--tg-line-dark-strong);
-  --color-line-cream: var(--tg-line-cream);
-  --color-line-cream-strong: var(--tg-line-cream-strong);
+  --color-white-muted: var(--tg-white-muted);
 
   --font-display: var(--tg-font-display);
   --font-body: var(--tg-font-body);
@@ -38,17 +35,18 @@
 @layer base {
   html {
     font-family: var(--tg-font-body);
-    background-color: var(--tg-cream);
-    color: var(--tg-brown);
+    background-color: var(--tg-ink);
+    color: var(--tg-white);
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--tg-cream);
-    color: var(--tg-brown);
+    background-color: var(--tg-ink);
+    color: var(--tg-white);
     font-family: var(--tg-font-body);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
