@@ -70,33 +70,36 @@ export function FooterSection() {
       </div>
 
       <div className="footer-bar on-dark bg-gradient-brand text-white">
-        <div className="mx-auto w-full max-w-[1200px] px-5 pb-6 pt-3 sm:px-6 md:px-12 md:pb-7">
-          <nav
-            aria-label="Social profiles"
-            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-5"
-          >
-            {SOCIALS.map((social) => (
-              <a
-                key={social.name}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer me"
-                className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-1 text-[0.85rem] font-medium text-white-muted transition-colors hover:text-white"
-              >
-                {social.name}
-                <span
-                  aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                >
-                  &uarr;
-                </span>
-              </a>
-            ))}
-          </nav>
+        <div className="mx-auto w-full max-w-[1200px] px-5 pb-5 pt-4 sm:px-6 md:px-12 md:pb-6">
+          <div className="footer-bottom-row flex flex-col items-center gap-1 border-t border-white/20 pt-3 text-[0.78rem] text-white-muted lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4">
+            <span>&copy; 2027 Tanzeelgfx</span>
 
-          <div className="mt-2.5 flex flex-col items-start justify-between gap-1.5 border-t border-white/20 pt-4 text-[0.78rem] text-white-muted sm:flex-row sm:items-center">
-            <span>&copy; 2026 Tanzeelgfx</span>
-            <span>Designed and built by Tanzeel</span>
+            <nav
+              aria-label="Social profiles"
+              className="flex flex-wrap items-center justify-center gap-x-1 sm:gap-x-2"
+            >
+              {SOCIALS.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-1 text-[0.85rem] font-medium text-white-muted transition-colors hover:text-white"
+                >
+                  {social.name}
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  >
+                    &uarr;
+                  </span>
+                </a>
+              ))}
+            </nav>
+
+            <span className="lg:justify-self-end lg:text-right">
+              Designed and built by Tanzeel
+            </span>
           </div>
         </div>
       </div>

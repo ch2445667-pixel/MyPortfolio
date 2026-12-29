@@ -135,7 +135,7 @@ export function HeroSection() {
         variants={STAGGER}
         initial="hidden"
         animate="show"
-        className="mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-24 text-center sm:px-6 sm:pt-28 md:pb-10 md:pt-32"
+        className="mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-32 text-center sm:px-6 sm:pt-36 md:pb-10 md:pt-40"
       >
         <motion.h1
           id="hero-heading"

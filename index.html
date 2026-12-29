@@ -169,7 +169,7 @@
       .sf-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
       .sf-note { margin: 0; padding: 12px 20px; background: #1D1E23; color: #FFFFFF; text-align: center; font-size: 0.9rem; }
       .sf-note a { font-weight: 700; }
-      .sf-header { padding: 12px 0 0; background-color: #3347F4; background-image: linear-gradient(135deg, #576AF7, #3347F4); }
+      .sf-header { padding: 24px 0 0; background-color: #3347F4; background-image: linear-gradient(135deg, #576AF7, #3347F4); }
       .sf-nav-wrap { max-width: 1000px; }
       .sf-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 10px 12px; border-radius: 10px; background: #FFFFFF; color: #1D1E23; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); }
       .sf-brand { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-family: Coconat, Manrope, system-ui, sans-serif; font-size: 1.2rem; line-height: 1; color: #1D1E23; text-decoration: none; }
@@ -224,15 +224,20 @@
       .sf-footer .sf-btn-primary:hover { background-color: #3347F4; filter: brightness(1.1); }
       .sf-btn-email { border: 1px solid rgba(255, 255, 255, 0.45); color: #FFFFFF; }
       .sf-btn-email:hover { background: #FFFFFF; color: #1D1E23; }
-      .sf-bottombar { padding: 10px 0 22px; background-color: #3347F4; background-image: linear-gradient(135deg, #576AF7, #3347F4); color: #FFFFFF; }
-      .sf-social { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+      .sf-bottombar { padding: 16px 0 20px; background-color: #3347F4; background-image: linear-gradient(135deg, #576AF7, #3347F4); color: #FFFFFF; }
+      .sf-bottomrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.22); color: rgba(255, 255, 255, 0.8); font-size: 0.78rem; }
+      .sf-bottomrow > p { margin: 0; }
+      @media (min-width: 1024px) {
+        .sf-bottomrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2px 24px; }
+        .sf-bottomrow > p:last-child { text-align: right; }
+      }
+      .sf-social { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
       .sf-social a { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 4px; color: rgba(255, 255, 255, 0.8); font-size: 0.85rem; font-weight: 500; text-decoration: none; }
       .sf-social a:hover { color: #FFFFFF; }
-      .sf-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; margin-top: 8px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.22); color: rgba(255, 255, 255, 0.8); font-size: 0.78rem; }
-      .sf-legal p { margin: 0; }
       @media (max-width: 640px) {
         .sf-section { padding: 56px 0; }
         .sf-card { padding: 24px; }
+        .sf-header { padding-top: 20px; }
         .sf-hero { padding: 24px 0 48px; }
         .sf-footer-cta { padding-top: 56px; padding-bottom: 44px; }
       }
@@ -512,17 +517,17 @@
           </div>
           <div class="sf-bottombar">
             <div class="sf-wrap">
-              <nav aria-label="Social profiles">
-                <ul class="sf-social">
-                  <li><a href="https://x.com/Tanzeelgfx" target="_blank" rel="noopener noreferrer me">X <span aria-hidden="true">&uarr;</span></a></li>
-                  <li><a href="https://www.instagram.com/tanzeelgfx/" target="_blank" rel="noopener noreferrer me">Instagram <span aria-hidden="true">&uarr;</span></a></li>
-                  <li><a href="https://www.facebook.com/Tanzeelgfx" target="_blank" rel="noopener noreferrer me">Facebook <span aria-hidden="true">&uarr;</span></a></li>
-                  <li><a href="https://www.linkedin.com/in/tanzeelgfx/" target="_blank" rel="noopener noreferrer me">LinkedIn <span aria-hidden="true">&uarr;</span></a></li>
-                  <li><a href="https://www.pinterest.com/tanzeelgfx/" target="_blank" rel="noopener noreferrer me">Pinterest <span aria-hidden="true">&uarr;</span></a></li>
-                </ul>
-              </nav>
-              <div class="sf-legal">
-                <p>&copy; 2026 Tanzeelgfx</p>
+              <div class="sf-bottomrow">
+                <p>&copy; 2027 Tanzeelgfx</p>
+                <nav aria-label="Social profiles">
+                  <ul class="sf-social">
+                    <li><a href="https://x.com/Tanzeelgfx" target="_blank" rel="noopener noreferrer me">X <span aria-hidden="true">&uarr;</span></a></li>
+                    <li><a href="https://www.instagram.com/tanzeelgfx/" target="_blank" rel="noopener noreferrer me">Instagram <span aria-hidden="true">&uarr;</span></a></li>
+                    <li><a href="https://www.facebook.com/Tanzeelgfx" target="_blank" rel="noopener noreferrer me">Facebook <span aria-hidden="true">&uarr;</span></a></li>
+                    <li><a href="https://www.linkedin.com/in/tanzeelgfx/" target="_blank" rel="noopener noreferrer me">LinkedIn <span aria-hidden="true">&uarr;</span></a></li>
+                    <li><a href="https://www.pinterest.com/tanzeelgfx/" target="_blank" rel="noopener noreferrer me">Pinterest <span aria-hidden="true">&uarr;</span></a></li>
+                  </ul>
+                </nav>
                 <p>Designed and built by Tanzeel</p>
               </div>
             </div>
