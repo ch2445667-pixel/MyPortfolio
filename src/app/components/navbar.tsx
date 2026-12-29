@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import logoImg from "../../assets/brand/pfp.jpg";
 import { EASE_OUT } from "./reveal";
+import { INTRO, shouldPlayIntro } from "../intro";
 
 const NAV_LINKS = [
   { id: "work", label: "Work" },
@@ -20,27 +28,121 @@ const SECTION_IDS = [
   "contact",
 ] as const;
 
+// Scroll geometry for the morph (px).
+const MORPH_START_PX = 10; // scrolling starts dissolving the bar
+const MORPH_RANGE_PX = 140; // fully a progress bar after this much scroll
+const COLLAPSE_PX = 74; // content is hidden and non-interactive past here
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+const scrollYNow = () => (typeof window === "undefined" ? 0 : window.scrollY);
+
+function morphFor(scrollY: number) {
+  return clamp01((scrollY - MORPH_START_PX) / MORPH_RANGE_PX);
+}
+
 /**
- * Top bar: a compact white rounded-rectangle bar resting on the gradient hero
- * (the header itself is transparent, so the hero colour runs to the top of
- * the page). Logo + wordmark sit on the left, section links across the
- * middle and a gradient "Let's work" button on the right. It is positioned
- * absolutely at the top of the page (not fixed or sticky), so it scrolls
- * away with the hero instead of following the reader.
+ * Top bar. At rest it is the compact white rounded card on the gradient hero
+ * (logo + wordmark, section links, gradient "Let's work" button). It is fixed
+ * to the top of the viewport, and as the reader scrolls it becomes the
+ * scroll-progress bar in the same rounded-rectangle footprint: the content
+ * scales down and fades, the white surface fades into a dark glass track, and
+ * a light fill grows left to right with the page scroll progress. Scrolling
+ * back to the top restores the full white bar.
  */
 export function Navbar() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLDivElement>(null);
+  const [collapsed, setCollapsed] = useState(() => scrollYNow() > COLLAPSE_PX);
+  const playIntro = useMemo(() => shouldPlayIntro(), []);
+  // While the intro plays the bar drops in near the end of the heading's
+  // slide. If the visitor scrolls first, reveal it straight away instead.
+  const [barShown, setBarShown] = useState(!playIntro);
+  const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const collapsedRef = useRef(collapsed);
 
-  // Scrollspy: marks the section the reader is in whenever the bar is in
-  // view (for example after scrolling back up or jumping to the top).
+  // Raw scroll inputs; springs smooth the morph and the progress fill. With
+  // reduced motion the bar follows the scroll position directly instead.
+  const prefersReducedMotion = useReducedMotion();
+  const rawProgress = useMotionValue(0);
+  const morphRaw = useMotionValue(morphFor(scrollYNow()));
+  const progressSpring = useSpring(rawProgress, {
+    stiffness: 180,
+    damping: 30,
+    mass: 0.4,
+    restDelta: 0.001,
+  });
+  const morphSpring = useSpring(morphRaw, {
+    stiffness: 230,
+    damping: 32,
+    mass: 0.5,
+    restDelta: 0.001,
+  });
+  const progress = prefersReducedMotion ? rawProgress : progressSpring;
+  const morph = prefersReducedMotion ? morphRaw : morphSpring;
+
+  // Morph outputs. The bar keeps its exact footprint, radius and top gap at
+  // every scroll position; only its surface, fill and content change.
+  // The resting white card cross-fades into a dark glass track so the
+  // progress bar stays legible on both the gradient and the ink sections
+  // (and at 100%, when its light fill would otherwise vanish on the gradient).
+  const whiteOpacity = useTransform(morph, [0, 0.5], [1, 0]);
+  const glassOpacity = useTransform(morph, [0.2, 0.8], [0, 1]);
+  // Rounded clip keeps the leading end of the fill pill-shaped at any value.
+  const fillClip = useTransform(
+    progress,
+    (value) => `inset(0 ${((1 - value) * 100).toFixed(2)}% 0 0 round 999px)`
+  );
+  const contentOpacity = useTransform(morph, [0, 0.42], [1, 0]);
+  const contentScale = useTransform(morph, [0, 1], [1, 0.9]);
+  const contentY = useTransform(morph, [0, 1], [0, -5]);
+
+  // Drop-in cue for the intro. A scroll before the cue reveals the bar at once.
+  useEffect(() => {
+    if (!playIntro) return;
+
+    const timer = window.setTimeout(
+      () => setBarShown(true),
+      INTRO.navDelay * 1000
+    );
+    const revealOnScroll = () => {
+      if (window.scrollY <= 8) return;
+      window.clearTimeout(timer);
+      setBarShown(true);
+    };
+    window.addEventListener("scroll", revealOnScroll, { passive: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", revealOnScroll);
+    };
+  }, [playIntro]);
+
+  // Scroll driver: progress fill, morph amount, collapsed flag and the
+  // scrollspy (which section the reader is in, used when the bar is open).
   useEffect(() => {
     let frame = 0;
 
     const update = () => {
       frame = 0;
+      const y = window.scrollY;
+
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      rawProgress.set(max > 0 ? clamp01(y / max) : 0);
+      morphRaw.set(morphFor(y));
+
+      const nextCollapsed = y > COLLAPSE_PX;
+      if (nextCollapsed !== collapsedRef.current) {
+        collapsedRef.current = nextCollapsed;
+        setCollapsed(nextCollapsed);
+      }
+
+      if (y > 16) {
+        setMenuOpen((open) => (open ? false : open));
+      }
+
       const marker = window.innerHeight * 0.38;
       let current = "hero";
 
@@ -77,7 +179,20 @@ export function Navbar() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [rawProgress, morphRaw]);
+
+  // When the bar is a progress bar its content is invisible, so take it out
+  // of the tab order and the accessibility tree until it morphs back.
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+
+    if (collapsed) {
+      el.setAttribute("inert", "");
+    } else {
+      el.removeAttribute("inert");
+    }
+  }, [collapsed]);
 
   // Mobile menu: Escape, outside click, and widening to desktop all close it.
   useEffect(() => {
@@ -118,143 +233,193 @@ export function Navbar() {
 
   const closeMenu = () => setMenuOpen(false);
 
+  // Mobile section links: close the panel first, then scroll. Letting the
+  // browser start the anchor jump while the panel is still open trips the
+  // scroll listener that closes the panel on scroll, which cancels the smooth
+  // jump partway. Navigating ourselves after the close keeps the full scroll.
+  const goToSection = (event: { preventDefault: () => void }, id: string) => {
+    event.preventDefault();
+    setMenuOpen(false);
+    window.setTimeout(() => {
+      window.history.pushState(null, "", `#${id}`);
+      document.getElementById(id)?.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    }, 0);
+  };
+
   return (
-    <header className="absolute inset-x-0 top-0 z-40 px-4 pt-6 sm:px-6 sm:pt-8 md:pt-9">
+    <header
+      ref={headerRef}
+      className={`fixed inset-x-0 top-0 z-40 px-4 sm:px-6 ${
+        collapsed ? "pointer-events-none" : ""
+      }`}
+    >
       <motion.div
-        ref={headerRef}
-        initial={{ opacity: 0, y: -14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: EASE_OUT }}
-        className="navbar-bar on-white mx-auto w-full max-w-[960px] rounded-[10px] bg-white text-ink shadow-[0_12px_32px_rgba(0,0,0,0.25)] sm:rounded-[12px]"
+        initial={playIntro ? { opacity: 0, y: -18 } : false}
+        animate={barShown ? { opacity: 1, y: 0 } : { opacity: 0, y: -18 }}
+        transition={{ duration: 0.6, ease: EASE_OUT }}
+        className="mx-auto w-full max-w-[960px] pt-6 sm:pt-8 md:pt-9"
       >
-        <nav
-          aria-label="Primary"
-          className="px-2.5 py-2 sm:px-3 sm:py-2.5 md:px-3.5"
-        >
-          <div className="flex items-center justify-between gap-2 sm:gap-3">
-            <a
-              href="#hero"
-              onClick={closeMenu}
-              aria-label="Tanzeelgfx, back to top"
-              className="flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-[8px] text-ink sm:gap-2"
-            >
-              <img
-                src={logoImg}
-                alt=""
-                width={44}
-                height={44}
-                draggable={false}
-                className="h-10 w-10 rounded-[8px] object-cover object-[50%_30%] sm:h-11 sm:w-11 sm:rounded-[10px]"
-              />
-              <span className="hidden -mb-[0.22em] whitespace-nowrap bg-gradient-brand bg-clip-text pb-[0.22em] font-display text-[1.1rem] leading-none text-transparent min-[360px]:inline-block sm:text-[1.3rem]">
-                Tanzeelgfx
-              </span>
-            </a>
+        <div className="navbar-bar on-white relative h-[60px] w-full overflow-hidden rounded-[10px] text-ink shadow-[0_12px_32px_rgba(0,0,0,0.25)] sm:h-16 sm:rounded-xl">
+          {/* Resting white surface. */}
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: whiteOpacity }}
+            className="absolute inset-0 bg-white"
+          />
 
-            <ul className="hidden items-center gap-0.5 md:flex lg:gap-1">
-              {NAV_LINKS.map((link) => {
-                const isActive = activeSection === link.id;
-                return (
-                  <li key={link.id}>
-                    <a
-                      href={`#${link.id}`}
-                      aria-current={isActive ? "location" : undefined}
-                      className={`inline-flex min-h-11 items-center rounded-[8px] px-3 text-[0.9rem] font-medium transition-colors lg:px-3.5 lg:text-[0.92rem] ${
-                        isActive
-                          ? "text-ink"
-                          : "text-ink-muted hover:bg-ink/5 hover:text-ink"
-                      }`}
-                    >
-                      <span className="relative">
-                        {link.label}
-                        {isActive && (
-                          <motion.span
-                            layoutId="nav-active"
-                            aria-hidden="true"
-                            className="absolute inset-x-0 -bottom-[9px] h-0.5 rounded-full bg-ink"
-                            transition={{
-                              type: "spring",
-                              stiffness: 420,
-                              damping: 34,
-                            }}
-                          />
-                        )}
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+          {/* Collapsed track: dark frosted glass with a hairline rim. */}
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: glassOpacity }}
+            className="absolute inset-0 bg-ink/50 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.24)] backdrop-blur-md"
+          />
 
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Progress fill: grows left to right with the page scroll. */}
+          <motion.div
+            aria-hidden="true"
+            style={{ clipPath: fillClip }}
+            className="absolute inset-0 bg-linear-to-r from-white to-[#D9E0FF]"
+          />
+
+          <motion.nav
+            ref={navRef}
+            aria-label="Primary"
+            aria-hidden={collapsed || undefined}
+            style={{
+              opacity: contentOpacity,
+              scale: contentScale,
+              y: contentY,
+            }}
+            className="relative px-2.5 py-2 sm:px-3 sm:py-2.5 md:px-3.5"
+          >
+            <div className="flex items-center justify-between gap-2 sm:gap-3">
               <a
-                href="#contact"
+                href="#hero"
                 onClick={closeMenu}
-                className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-gradient-brand px-3.5 text-[0.85rem] font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] sm:gap-2 sm:px-5 sm:text-[0.9rem]"
+                aria-label="Tanzeelgfx, back to top"
+                className="flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-[8px] text-ink sm:gap-2"
               >
-                Let&apos;s work
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
-                  aria-hidden
+                <img
+                  src={logoImg}
+                  alt=""
+                  width={44}
+                  height={44}
+                  draggable={false}
+                  className="h-10 w-10 rounded-[8px] object-cover object-[50%_30%] sm:h-11 sm:w-11 sm:rounded-[10px]"
                 />
+                <span className="hidden -mb-[0.22em] whitespace-nowrap bg-gradient-brand bg-clip-text pb-[0.22em] font-display text-[1.1rem] leading-none text-transparent min-[360px]:inline-block sm:text-[1.3rem]">
+                  Tanzeelgfx
+                </span>
               </a>
 
-              <button
-                ref={toggleRef}
-                type="button"
-                onClick={() => setMenuOpen((open) => !open)}
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-ink/25 text-ink transition-[color,background-color,border-color,transform] hover:border-transparent hover:bg-gradient-brand hover:text-white active:scale-95 md:hidden"
-              >
-                {menuOpen ? (
-                  <X className="h-5 w-5" aria-hidden />
-                ) : (
-                  <Menu className="h-5 w-5" aria-hidden />
-                )}
-              </button>
-            </div>
-          </div>
+              <ul className="hidden items-center gap-0.5 md:flex lg:gap-1">
+                {NAV_LINKS.map((link) => {
+                  const isActive = activeSection === link.id;
+                  return (
+                    <li key={link.id}>
+                      <a
+                        href={`#${link.id}`}
+                        aria-current={isActive ? "location" : undefined}
+                        className={`inline-flex min-h-11 items-center rounded-[8px] px-3 text-[0.9rem] font-medium transition-colors lg:px-3.5 lg:text-[0.92rem] ${
+                          isActive
+                            ? "text-ink"
+                            : "text-ink-muted hover:bg-ink/5 hover:text-ink"
+                        }`}
+                      >
+                        <span className="relative">
+                          {link.label}
+                          {isActive && (
+                            <motion.span
+                              layoutId="nav-active"
+                              aria-hidden="true"
+                              className="absolute inset-x-0 -bottom-[9px] h-0.5 rounded-full bg-ink"
+                              transition={{
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 34,
+                              }}
+                            />
+                          )}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
 
-          <AnimatePresence initial={false}>
-            {menuOpen && (
-              <motion.div
-                key="mobile-menu"
-                id="mobile-menu"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.26, ease: EASE_OUT }}
-                className="overflow-hidden md:hidden"
-              >
-                <div className="mt-2.5 border-t border-ink/10 pb-1 pt-2.5">
-                  <ul className="flex flex-col gap-1">
-                    {NAV_LINKS.map((link) => {
-                      const isActive = activeSection === link.id;
-                      return (
-                        <li key={link.id}>
-                          <a
-                            href={`#${link.id}`}
-                            onClick={closeMenu}
-                            aria-current={isActive ? "location" : undefined}
-                            className={`flex min-h-12 items-center rounded-[10px] px-4 text-[0.98rem] font-medium transition-colors ${
-                              isActive
-                                ? "bg-gradient-brand text-white"
-                                : "text-ink-muted hover:bg-ink/5 hover:text-ink"
-                            }`}
-                          >
-                            {link.label}
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </nav>
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <a
+                  href="#contact"
+                  onClick={closeMenu}
+                  className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-gradient-brand px-3.5 text-[0.85rem] font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] sm:gap-2 sm:px-5 sm:text-[0.9rem]"
+                >
+                  Let&apos;s work
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                </a>
+
+                <button
+                  ref={toggleRef}
+                  type="button"
+                  onClick={() => setMenuOpen((open) => !open)}
+                  aria-expanded={menuOpen}
+                  aria-controls="mobile-menu"
+                  aria-label={menuOpen ? "Close menu" : "Open menu"}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-ink/25 text-ink transition-[color,background-color,border-color,transform] hover:border-transparent hover:bg-gradient-brand hover:text-white active:scale-95 md:hidden"
+                >
+                  {menuOpen ? (
+                    <X className="h-5 w-5" aria-hidden />
+                  ) : (
+                    <Menu className="h-5 w-5" aria-hidden />
+                  )}
+                </button>
+              </div>
+            </div>
+          </motion.nav>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {menuOpen && !collapsed && (
+            <motion.div
+              key="mobile-menu"
+              id="mobile-menu"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.26, ease: EASE_OUT }}
+              className="overflow-hidden md:hidden"
+            >
+              <div className="mt-2 overflow-hidden rounded-[14px] bg-white text-ink shadow-[0_16px_40px_rgba(0,0,0,0.28)]">
+                <ul className="flex flex-col gap-1 p-2">
+                  {NAV_LINKS.map((link) => {
+                    const isActive = activeSection === link.id;
+                    return (
+                      <li key={link.id}>
+                        <a
+                          href={`#${link.id}`}
+                          onClick={(event) => goToSection(event, link.id)}
+                          aria-current={isActive ? "location" : undefined}
+                          className={`flex min-h-12 items-center rounded-[10px] px-4 text-[0.98rem] font-medium transition-colors ${
+                            isActive
+                              ? "bg-gradient-brand text-white"
+                              : "text-ink-muted hover:bg-ink/5 hover:text-ink"
+                          }`}
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </header>
   );
