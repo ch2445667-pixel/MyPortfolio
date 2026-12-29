@@ -37,9 +37,16 @@ const EMAIL_BODY = [
   "Thanks,",
 ].join("\n");
 
+const WHATSAPP_NUMBER = "923286469790";
+
+/** Builds a WhatsApp chat link with a prefilled draft. */
+export function whatsappHrefFor(message: string) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 export const CONTACT = {
   email: "tanzeel.designs01@gmail.com",
-  whatsappHref: `https://wa.me/923286469790?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
+  whatsappHref: whatsappHrefFor(WHATSAPP_MESSAGE),
   emailHref: `mailto:tanzeel.designs01@gmail.com?subject=${encodeURIComponent(EMAIL_SUBJECT)}&body=${encodeURIComponent(EMAIL_BODY)}`,
 } as const;
 

@@ -8,11 +8,17 @@ const NAV_LINKS = [
   { id: "work", label: "Work" },
   { id: "process", label: "Process" },
   { id: "why", label: "Why me" },
+  { id: "pricing", label: "Pricing" },
   { id: "faq", label: "FAQ" },
-  { id: "contact", label: "Contact" },
 ] as const;
 
-const SECTION_IDS = ["hero", ...NAV_LINKS.map((link) => link.id)] as const;
+// "contact" (the footer CTA) is tracked for scrollspy only, not shown as a
+// link, so no nav item stays underlined once the reader reaches it.
+const SECTION_IDS = [
+  "hero",
+  ...NAV_LINKS.map((link) => link.id),
+  "contact",
+] as const;
 
 /**
  * Top bar: a compact white rounded-rectangle bar resting on the gradient hero

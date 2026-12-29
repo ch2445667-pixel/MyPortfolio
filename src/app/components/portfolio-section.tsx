@@ -205,10 +205,13 @@ export function PortfolioSection() {
           </div>
           <a
             href="#contact"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[0.94rem] font-semibold text-white transition-colors hover:bg-ink-soft"
+            className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-[0.94rem] font-semibold text-white transition-[background-color,border-color,transform] hover:border-white/40 hover:bg-white/20 active:scale-[0.98]"
           >
             Start a project
-            <ArrowRight className="h-4 w-4" aria-hidden />
+            <ArrowRight
+              className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
+              aria-hidden
+            />
           </a>
         </motion.div>
       </div>

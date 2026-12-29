@@ -15,7 +15,7 @@ This project uses **pnpm** (pinned via the `packageManager` field).
 ## Content and structure
 
 - `src/app/App.tsx` is the page shell: skip link, navbar, `main` with the
-  Hero, Work, Process, Why and FAQ sections, then the footer. The navbar is a
+  Hero, Work, Process, Why, Pricing and FAQ sections, then the footer. The navbar is a
   compact white rounded-rectangle bar (logo + wordmark, ink section links, blue
   gradient "Let's work" button) positioned over the top of the gradient hero,
   with a transparent header so the hero colour runs to the top of the page. It
@@ -23,8 +23,16 @@ This project uses **pnpm** (pinned via the `packageManager` field).
   the hero instead of following the reader.
   The footer is the closing CTA on ink (headline, subline and the WhatsApp /
   email buttons) with a gradient bottom bar holding the social links and
-  legal row, and it carries `id="contact"`, so the navbar "Contact" link and
-  the Work banner CTA scroll to it.
+  legal row, and it carries `id="contact"`, so the navbar "Let's work" button
+  and the Work banner CTA scroll to it. The navbar links are Work, Process,
+  Why me, Pricing and FAQ (no separate Contact link).
+- The Pricing section (`pricing-section.tsx`) sits between Why and FAQ: a
+  gradient band with rounded bottom corners on the ink surface, with three
+  white plan cards (Single Thumbnail, Creator Pack, Channel Partner)
+  overlapping its lower edge. Each "Get started" button opens WhatsApp with a
+  draft naming that package. Plan names, prices, descriptions and feature
+  lists live in the `PLANS` array at the top of the component (and are
+  mirrored in the static fallback).
 - `src/app/tokens.ts` holds the shared brand colours, font stacks, contact
   links (prefilled WhatsApp and email drafts) and social profile URLs.
 - `src/app/thumbnails.ts` is the portfolio list: alt text and image paths for
@@ -62,8 +70,8 @@ visitors without JavaScript still get the page copy, landmarks, section ids
 and contact links. The header repeats the compact white rounded-rectangle
 navbar over the gradient hero (logo, section links, gradient "Let's work"
 button) without a fixed position.
-Work shows the same 16 thumbnails as plain images, and the
-footer repeats the closing CTA on ink (headline, subline and two contact
+Work shows the same 16 thumbnails as plain images, Pricing lists the same
+three packages, and the footer repeats the closing CTA on ink (headline, subline and two contact
 buttons) with a gradient bottom bar for the social links and legal row, as the
 `#contact` target. React
 replaces it when it mounts. The fallback is not a pixel-identical copy of the app: the lightbox

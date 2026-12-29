@@ -57,7 +57,7 @@ export function FooterSection() {
 
           <a
             href={CONTACT.emailHref}
-            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/45 px-5 text-[0.9rem] font-medium text-white transition-[background-color,color,transform] hover:bg-white hover:text-ink active:scale-[0.98] sm:gap-2.5 sm:px-6"
+            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-[0.9rem] font-medium text-white transition-[background-color,border-color,transform] hover:border-white/40 hover:bg-white/20 active:scale-[0.98] sm:gap-2.5 sm:px-6"
           >
             <Mail className="h-4 w-4 shrink-0" aria-hidden />
             Send me an email

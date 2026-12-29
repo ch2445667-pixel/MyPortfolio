@@ -4,6 +4,7 @@ import { HeroSection } from "./components/hero-section";
 import { PortfolioSection } from "./components/portfolio-section";
 import { ProcessSection } from "./components/process-section";
 import { WhySection } from "./components/why-section";
+import { PricingSection } from "./components/pricing-section";
 import { FaqSection } from "./components/faq-section";
 import { FooterSection } from "./components/footer-section";
 import { ErrorBoundary } from "./components/error-boundary";
@@ -31,6 +32,9 @@ export default function App() {
         </ErrorBoundary>
         <ErrorBoundary>
           <WhySection />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <PricingSection />
         </ErrorBoundary>
         <ErrorBoundary>
           <FaqSection />
