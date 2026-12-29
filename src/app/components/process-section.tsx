@@ -3,31 +3,31 @@ const STEPS = [
     number: "01",
     title: "Discovery",
     description:
-      "Tell me your video topic, niche, and audience. I look at what already works in your space and find the angle worth using.",
+      "Tell me your topic, niche and audience. I find the angle worth clicking.",
   },
   {
     number: "02",
-    title: "Research & strategy",
+    title: "Research and strategy",
     description:
-      "I study your top competitors, spot the patterns behind their clicks, and plan a look that stands out from them.",
+      "I study what's working in your niche, then plan a look that stands apart.",
   },
   {
     number: "03",
     title: "Design",
     description:
-      "Bold contrast, a clear focal point, and text that earns its place. Every element is there for a reason.",
+      "One clear focal point, strong contrast and only the text that's needed.",
   },
   {
     number: "04",
     title: "Delivery",
     description:
-      "You get the final high-res file within 24 hours, ready to upload. Source files included at no extra cost.",
+      "Your high-res thumbnail arrives within 24 hours, source files included at no extra cost.",
   },
   {
     number: "05",
-    title: "Revisions & support",
+    title: "Revisions",
     description:
-      "Not happy yet? I revise until you are. Your thumbnail isn't done until you love it.",
+      "Something feels off? I keep refining until you're happy to publish it.",
   },
 ];
 
@@ -47,8 +47,8 @@ export function ProcessSection() {
             Simple process, serious results.
           </h2>
           <p className="mt-4 max-w-[54ch] text-pretty text-[1rem] leading-[1.7] text-cream-muted md:mt-5 md:text-[1.05rem]">
-            Five steps, every order. You always know what happens next and when
-            your thumbnail lands.
+            Five clear steps. You always know what&apos;s happening and what
+            comes next.
           </p>
         </div>
 

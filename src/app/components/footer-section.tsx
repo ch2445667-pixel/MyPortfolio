@@ -20,12 +20,12 @@ export function FooterSection() {
           id="contact-heading"
           className="max-w-[18ch] text-balance font-display text-[clamp(2.1rem,5.4vw,4rem)] font-normal leading-[1.06] text-brown"
         >
-          Ready for a thumbnail that gets clicked?
+          Your next video deserves the click.
         </h2>
 
         <p className="mt-4 max-w-[46ch] text-pretty text-[14px] leading-[1.65] text-ink-muted md:text-[15px]">
-          Send me your video topic and let&apos;s build a thumbnail that makes
-          people stop scrolling and press play.
+          Send me your video topic. I&apos;ll design a thumbnail that gives
+          viewers a reason to press play.
         </p>
 
         <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row md:mt-9">

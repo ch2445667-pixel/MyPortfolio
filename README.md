@@ -17,7 +17,7 @@ This project uses **pnpm** (pinned via the `packageManager` field).
 - `src/app/App.tsx` is the page shell: skip link, navbar, `main` with the
   Hero, Work, Process, Why and FAQ sections, then the footer. The navbar is a
   compact cream rounded-rectangle bar (logo + wordmark, section links, brown
-  "Hire me" button) positioned over the top of the brown hero, with a
+  "Let's work" button) positioned over the top of the brown hero, with a
   transparent header so the hero colour runs to the top of the page. It is
   absolutely positioned, not fixed or sticky, so it scrolls out of view with
   the hero instead of following the reader.
@@ -59,7 +59,7 @@ This project uses **pnpm** (pinned via the `packageManager` field).
 `index.html` contains a text-first fallback inside `#root` so crawlers and
 visitors without JavaScript still get the page copy, landmarks, section ids
 and contact links. The header repeats the compact cream rounded-rectangle
-navbar over the brown hero (logo, section links, brown "Hire me" button)
+navbar over the brown hero (logo, section links, brown "Let's work" button)
 without a fixed position.
 Work shows the same 16 thumbnails as plain images, and the
 footer repeats the closing CTA on cream (two contact buttons) with a brown

@@ -3,25 +3,25 @@ const REASONS = [
     number: "01",
     title: "Strategy before design",
     description:
-      "I study what's already working in your niche before I open the design software. Every thumbnail starts with a plan, not a guess.",
+      "I study your niche before I open the design software. You get a plan, not a guess.",
   },
   {
     number: "02",
-    title: "Built around your channel",
+    title: "Made for your channel",
     description:
-      "No templates. Each thumbnail fits your brand, your audience, and your style, so your channel looks consistent and stands out.",
+      "No templates. Your thumbnail fits your brand, your audience and your style.",
   },
   {
     number: "03",
     title: "Revisions until it's right",
     description:
-      "No pressure to accept a \"final\" version and no extra fees for changes. We keep going until you love it.",
+      "No extra fees and no pressure to settle for a version you don't love.",
   },
   {
     number: "04",
-    title: "Clear, honest communication",
+    title: "Straight answers",
     description:
-      "You always know where your project stands. If something won't work, I'll tell you and suggest a better option.",
+      "If an idea won't work, I'll tell you why and suggest a better one.",
   },
 ];
 
@@ -41,8 +41,8 @@ export function WhySection() {
             Why creators keep coming back
           </h2>
           <p className="mt-4 max-w-[54ch] text-pretty text-[1rem] leading-[1.7] text-ink-muted md:mt-5 md:text-[1.05rem]">
-            I design every thumbnail like a mini ad with one job, making the
-            right viewer stop and click. Here&apos;s how I make that happen.
+            A good-looking thumbnail isn&apos;t enough. It has to give the right
+            viewer a reason to click.
           </p>
         </div>
 

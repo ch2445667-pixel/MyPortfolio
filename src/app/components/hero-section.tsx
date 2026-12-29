@@ -71,9 +71,9 @@ export function HeroSection() {
         </h1>
 
         <p className="mt-5 max-w-[56ch] text-pretty text-[0.98rem] leading-[1.7] text-cream-muted sm:text-[1.05rem] md:mt-6">
-          I&apos;m Muhammad Tanzeel, a YouTube thumbnail designer. I design
-          every thumbnail like a mini ad with one job: making the right viewer
-          stop and click.
+          I&apos;m Muhammad Tanzeel, a YouTube thumbnail designer. I turn
+          your video&apos;s best idea into a thumbnail the right viewer wants
+          to open.
         </p>
 
         <dl className="mt-9 flex w-full max-w-[620px] items-stretch justify-center md:mt-11">

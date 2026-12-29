@@ -154,11 +154,11 @@ export function PortfolioSection() {
             id="work-heading"
             className="max-w-[19ch] text-balance font-display text-[clamp(2.05rem,4.6vw,3.5rem)] font-normal leading-[1.05] text-brown"
           >
-            Thumbnails I&apos;ve designed for creators.
+            Made to stop the scroll.
           </h2>
           <p className="mt-4 max-w-[56ch] text-pretty text-[1rem] leading-[1.7] text-ink-muted md:mt-5 md:text-[1.05rem]">
-            A few of my latest thumbnails, made to stop the scroll and get the
-            play. Open any piece to view it full size.
+            Recent thumbnails I&apos;ve designed for creators. Click any one to
+            see it full size.
           </p>
         </div>
 
@@ -179,10 +179,10 @@ export function PortfolioSection() {
         <div className="on-dark mt-14 flex flex-col items-start gap-6 rounded-[1.75rem] bg-brown p-6 text-cream sm:p-8 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10">
           <div className="max-w-[46ch]">
             <h3 className="text-balance font-display text-[1.55rem] font-normal leading-[1.12] text-cream sm:text-[1.9rem]">
-              Have a video coming up?
+              Got a video coming up?
             </h3>
             <p className="mt-2 text-pretty text-[0.96rem] leading-[1.65] text-cream-muted sm:text-[1.02rem]">
-              Send me the topic and I&apos;ll take it from there.
+              Send me the topic. I&apos;ll bring the thumbnail idea.
             </p>
           </div>
           <a

@@ -5,7 +5,7 @@ import logoImg from "../../assets/brand/pfp.jpg";
 const NAV_LINKS = [
   { id: "work", label: "Work" },
   { id: "process", label: "Process" },
-  { id: "why", label: "Why" },
+  { id: "why", label: "Why me" },
   { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
 ] as const;
@@ -16,7 +16,7 @@ const SECTION_IDS = ["hero", ...NAV_LINKS.map((link) => link.id)] as const;
  * Top bar: a compact cream rounded-rectangle bar resting on the brown hero
  * (the header itself is transparent, so the hero colour runs to the top of
  * the page). Logo + wordmark sit on the left, section links across the
- * middle and a brown "Hire me" button on the right. It is positioned
+ * middle and a brown "Let's work" button on the right. It is positioned
  * absolutely at the top of the page (not fixed or sticky), so it scrolls
  * away with the hero instead of following the reader.
  */
@@ -167,7 +167,7 @@ export function Navbar() {
                 onClick={closeMenu}
                 className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-brown px-3.5 text-[0.85rem] font-semibold text-cream transition-colors hover:bg-[#572825] sm:gap-2 sm:px-5 sm:text-[0.9rem]"
               >
-                Hire me
+                Let&apos;s work
                 <ArrowRight
                   className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
                   aria-hidden
