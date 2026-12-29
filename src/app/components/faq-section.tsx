@@ -49,7 +49,7 @@ export function FaqSection() {
             id="faq-heading"
             className="text-balance font-display text-[clamp(2rem,4.2vw,2.9rem)] font-normal leading-[1.05] text-white"
           >
-            Questions before you order
+            Frequently asked questions
           </h2>
           <p className="mt-4 max-w-[48ch] text-pretty text-[1rem] leading-[1.55] text-white-muted md:mt-5 md:text-[1.05rem]">
             The things people usually want to know before sending a brief.
