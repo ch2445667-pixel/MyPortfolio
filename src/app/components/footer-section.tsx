@@ -70,8 +70,8 @@ export function FooterSection() {
       </div>
 
       <div className="footer-bar on-dark bg-gradient-brand text-white">
-        <div className="mx-auto w-full max-w-[1200px] px-5 pb-5 pt-4 sm:px-6 md:px-12 md:pb-6">
-          <div className="footer-bottom-row flex flex-col items-center gap-1 border-t border-white/20 pt-3 text-[0.78rem] text-white-muted lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4">
+        <div className="mx-auto w-full max-w-[1200px] px-5 pb-5 pt-4 sm:px-6 md:px-12 md:pb-6 md:pt-6">
+          <div className="footer-bottom-row flex flex-col items-center gap-1 text-[0.78rem] text-white-muted lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4">
             <span>&copy; 2027 Tanzeelgfx</span>
 
             <nav
