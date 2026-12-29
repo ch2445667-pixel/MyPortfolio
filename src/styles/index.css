@@ -8,6 +8,64 @@
   background-image: linear-gradient(135deg, var(--tg-grad-from) 0%, var(--tg-grad-to) 100%);
 }
 
+/* Brand gradient with the small × texture tiled over it (sections, never buttons). */
+@utility bg-pattern-gradient {
+  background-color: var(--tg-grad-to);
+  background-image:
+    var(--tg-pattern-tile),
+    linear-gradient(135deg, var(--tg-grad-from) 0%, var(--tg-grad-to) 100%);
+  background-size: 30px 30px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+
+/* Small × texture on ink surfaces. */
+@utility bg-pattern-light {
+  background-image: var(--tg-pattern-tile);
+  background-size: 30px 30px;
+  background-repeat: repeat;
+}
+
+/* Page frame: dotted vertical rails with tiny × markers down the margins. */
+.site-rails {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(1320px, calc(100% - 24px));
+  transform: translateX(-50%);
+  border-left: 1px dashed rgba(255, 255, 255, 0.26);
+  border-right: 1px dashed rgba(255, 255, 255, 0.26);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.site-rails::before,
+.site-rails::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 11px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 11 11'%3E%3Cpath d='M2.5 2.5l6 6m0-6l-6 6' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-y;
+  background-position: center top;
+  background-size: 11px 220px;
+}
+
+.site-rails::before {
+  left: -6px;
+}
+
+.site-rails::after {
+  right: -6px;
+}
+
+@media (max-width: 639px) {
+  .site-rails {
+    display: none;
+  }
+}
+
 /* Focus ring colour follows the surface: white on ink/gradient, ink on white. */
 .on-light,
 .on-dark {

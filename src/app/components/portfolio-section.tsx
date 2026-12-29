@@ -148,7 +148,7 @@ export function PortfolioSection() {
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="on-light relative w-full bg-ink px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
+      className="on-light relative w-full bg-ink bg-pattern-light px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1400px]">
         <Reveal className="max-w-[660px]">
@@ -193,7 +193,7 @@ export function PortfolioSection() {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.65, ease: EASE_OUT }}
-          className="on-dark mt-14 flex flex-col items-start gap-6 rounded-[1.75rem] bg-gradient-brand p-6 text-white sm:p-8 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10"
+          className="on-dark mt-14 flex flex-col items-start gap-6 rounded-[1.75rem] bg-pattern-gradient p-6 text-white sm:p-8 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10"
         >
           <div className="max-w-[46ch]">
             <h3 className="text-balance font-display text-[1.55rem] font-normal leading-[1.12] text-white sm:text-[1.9rem]">

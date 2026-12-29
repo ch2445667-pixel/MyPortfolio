@@ -39,7 +39,7 @@ export function ProcessSection() {
     <section
       id="process"
       aria-labelledby="process-heading"
-      className="on-dark relative w-full bg-gradient-brand px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
+      className="on-dark relative w-full bg-pattern-gradient px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1160px]">
         <Reveal className="max-w-[600px]">
@@ -78,7 +78,7 @@ export function ProcessSection() {
                   delay: index * 0.09,
                   ease: EASE_OUT,
                 }}
-                className={`relative border-t border-white/20 pb-7 pt-7 last:pb-0 lg:pb-0 lg:pt-9 ${columnPadding}`}
+                className={`relative border-t border-dashed border-white/30 pb-7 pt-7 last:pb-0 lg:pb-0 lg:pt-9 ${columnPadding}`}
               >
                 <motion.span
                   aria-hidden="true"

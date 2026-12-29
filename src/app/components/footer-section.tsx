@@ -15,7 +15,7 @@ export function FooterSection() {
     <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="on-light w-full bg-ink font-body text-white"
+      className="on-light w-full bg-ink bg-pattern-light font-body text-white"
     >
       <div className="footer-cta mx-auto flex w-full max-w-[1200px] flex-col items-center px-5 pb-14 pt-16 text-center sm:px-6 md:pb-20 md:pt-24">
         <Reveal>
@@ -69,7 +69,7 @@ export function FooterSection() {
         </motion.div>
       </div>
 
-      <div className="footer-bar on-dark bg-gradient-brand text-white">
+      <div className="footer-bar on-dark bg-pattern-gradient text-white">
         <div className="mx-auto w-full max-w-[1200px] px-5 pb-5 pt-4 sm:px-6 md:px-12 md:pb-6 md:pt-6">
           <div className="footer-bottom-row flex flex-col items-center gap-1 text-[0.78rem] text-white-muted lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4">
             <span>&copy; 2027 Tanzeelgfx</span>

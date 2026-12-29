@@ -11,35 +11,39 @@ import { ErrorBoundary } from "./components/error-boundary";
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
+      <div className="relative">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
 
-      <ErrorBoundary>
-        <Navbar />
-      </ErrorBoundary>
+        <div className="site-rails" aria-hidden="true" />
 
-      <main id="main" tabIndex={-1}>
         <ErrorBoundary>
-          <HeroSection />
+          <Navbar />
         </ErrorBoundary>
-        <ErrorBoundary>
-          <PortfolioSection />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <ProcessSection />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <WhySection />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <FaqSection />
-        </ErrorBoundary>
-      </main>
 
-      <ErrorBoundary>
-        <FooterSection />
-      </ErrorBoundary>
+        <main id="main" tabIndex={-1}>
+          <ErrorBoundary>
+            <HeroSection />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <PortfolioSection />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <ProcessSection />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <WhySection />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <FaqSection />
+          </ErrorBoundary>
+        </main>
+
+        <ErrorBoundary>
+          <FooterSection />
+        </ErrorBoundary>
+      </div>
     </MotionConfig>
   );
 }

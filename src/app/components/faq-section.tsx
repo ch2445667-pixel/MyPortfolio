@@ -41,7 +41,7 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="on-dark w-full bg-gradient-brand px-5 py-20 font-body text-white sm:px-6 md:px-8 md:py-28"
+      className="on-dark w-full bg-pattern-gradient px-5 py-20 font-body text-white sm:px-6 md:px-8 md:py-28"
     >
       <div className="mx-auto w-full max-w-[820px]">
         <Reveal>
@@ -56,7 +56,7 @@ export function FaqSection() {
           </p>
         </Reveal>
 
-        <div className="mt-9 border-t border-white/20 md:mt-12">
+        <div className="mt-9 border-t border-dashed border-white/30 md:mt-12">
           {FAQS.map((item, index) => {
             const isOpen = openIndex === index;
             const triggerId = `faq-trigger-${index}`;
@@ -73,7 +73,7 @@ export function FaqSection() {
                   delay: index * 0.06,
                   ease: EASE_OUT,
                 }}
-                className="border-b border-white/20"
+                className="border-b border-dashed border-white/30"
               >
                 <h3>
                   <button

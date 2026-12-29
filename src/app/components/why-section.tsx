@@ -33,7 +33,7 @@ export function WhySection() {
     <section
       id="why"
       aria-labelledby="why-heading"
-      className="on-light relative w-full bg-ink px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
+      className="on-light relative w-full bg-ink bg-pattern-light px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1160px]">
         <Reveal className="max-w-[620px]">
@@ -61,7 +61,7 @@ export function WhySection() {
                 delay: (index % 2) * 0.1,
                 ease: EASE_OUT,
               }}
-              className="group border-t border-white/15 pt-6 md:pt-7"
+              className="group border-t border-dashed border-white/25 pt-6 md:pt-7"
             >
               <span className="block text-[0.83rem] font-semibold tabular-nums tracking-[0.14em] text-white-muted transition-colors duration-300 group-hover:text-white">
                 {reason.number}
