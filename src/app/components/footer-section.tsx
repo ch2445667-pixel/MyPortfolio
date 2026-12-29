@@ -1,14 +1,13 @@
 import { motion } from "motion/react";
-import { ArrowRight, Mail, MessageCircle } from "lucide-react";
+import { ArrowRight, ClipboardList, MessageCircle } from "lucide-react";
 import { CONTACT, SOCIALS } from "../tokens";
 import { EASE_OUT, Reveal } from "./reveal";
 
 /**
  * Closing CTA + footer. The CTA is the centred headline, subline and contact
- * buttons (WhatsApp + email) on the ink surface; the social links and legal
- * row live in a separate gradient bottom bar. The footer is also the page's
- * #contact target, so the navbar "Contact" link and the Work banner CTA
- * scroll straight here.
+ * buttons (WhatsApp + "Start a project", which opens the Notion brief form in
+ * a new tab) on the ink surface; the social links and legal row live in a
+ * separate gradient bottom bar. The footer is also the page's #contact target.
  */
 export function FooterSection() {
   return (
@@ -56,11 +55,13 @@ export function FooterSection() {
           </a>
 
           <a
-            href={CONTACT.emailHref}
+            href={CONTACT.briefHref}
+            target="_blank"
+            rel="noopener noreferrer"
             className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-[0.9rem] font-medium text-white transition-[background-color,border-color,transform] hover:border-white/40 hover:bg-white/20 active:scale-[0.98] sm:gap-2.5 sm:px-6"
           >
-            <Mail className="h-4 w-4 shrink-0" aria-hidden />
-            Send me an email
+            <ClipboardList className="h-4 w-4 shrink-0" aria-hidden />
+            Start a project
             <ArrowRight
               className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
               aria-hidden

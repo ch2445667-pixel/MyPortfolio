@@ -23,20 +23,6 @@ const WHATSAPP_MESSAGE = [
   "Deadline:",
 ].join("\n");
 
-const EMAIL_SUBJECT = "Thumbnail project inquiry";
-
-const EMAIL_BODY = [
-  "Hi Tanzeel,",
-  "",
-  "I'd like a thumbnail for my next video.",
-  "",
-  "Video topic:",
-  "Channel niche:",
-  "Deadline:",
-  "",
-  "Thanks,",
-].join("\n");
-
 const WHATSAPP_NUMBER = "923286469790";
 
 /** Builds a WhatsApp chat link with a prefilled draft. */
@@ -44,10 +30,18 @@ export function whatsappHrefFor(message: string) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
+/**
+ * Notion "Thumbnail Project Brief" form. The "Start a project" buttons (footer
+ * CTA and Work banner) open it in a new tab. KEEP IN SYNC with the matching
+ * links in index.html.
+ */
+const BRIEF_FORM_URL =
+  "https://tanzeelgfx.notion.site/445472d42b5080e59b64dda2a828bbf2?pvs=105";
+
 export const CONTACT = {
   email: "tanzeel.designs01@gmail.com",
   whatsappHref: whatsappHrefFor(WHATSAPP_MESSAGE),
-  emailHref: `mailto:tanzeel.designs01@gmail.com?subject=${encodeURIComponent(EMAIL_SUBJECT)}&body=${encodeURIComponent(EMAIL_BODY)}`,
+  briefHref: BRIEF_FORM_URL,
 } as const;
 
 // Must stay in sync with the "sameAs" arrays in the JSON-LD block in index.html.

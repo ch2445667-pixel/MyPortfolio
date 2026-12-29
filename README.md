@@ -21,11 +21,13 @@ This project uses **pnpm** (pinned via the `packageManager` field).
   with a transparent header so the hero colour runs to the top of the page. It
   is absolutely positioned, not fixed or sticky, so it scrolls out of view with
   the hero instead of following the reader.
-  The footer is the closing CTA on ink (headline, subline and the WhatsApp /
-  email buttons) with a gradient bottom bar holding the social links and
-  legal row, and it carries `id="contact"`, so the navbar "Let's work" button
-  and the Work banner CTA scroll to it. The navbar links are Work, Process,
-  Why me, Pricing and FAQ (no separate Contact link).
+  The footer is the closing CTA on ink (headline, subline and two buttons:
+  the WhatsApp gradient pill plus a glass "Start a project" button that opens
+  the Notion project-brief form in a new tab) with a gradient bottom bar
+  holding the social links and legal row, and it carries `id="contact"`, so
+  the navbar "Let's work" button scrolls to it. The Work banner's "Start a
+  project" button opens the same Notion form. The navbar links are Work,
+  Process, Why me, Pricing and FAQ (no separate Contact link).
 - The Pricing section (`pricing-section.tsx`) sits between Why and FAQ: a
   gradient band with rounded bottom corners on the ink surface, with three
   white plan cards (Single Thumbnail, Creator Pack, Channel Partner)
@@ -34,7 +36,9 @@ This project uses **pnpm** (pinned via the `packageManager` field).
   lists live in the `PLANS` array at the top of the component (and are
   mirrored in the static fallback).
 - `src/app/tokens.ts` holds the shared brand colours, font stacks, contact
-  links (prefilled WhatsApp and email drafts) and social profile URLs.
+  links (prefilled WhatsApp draft, Notion brief form URL) and social profile
+  URLs. The brief form link is mirrored as plain `href`s in the static
+  fallback in `index.html` - update both when it changes.
 - `src/app/thumbnails.ts` is the portfolio list: alt text and image paths for
   each of the 16 pieces. Gallery cards show only the thumbnail (no title or
   category text); a card's accessible name comes from its alt text, and the

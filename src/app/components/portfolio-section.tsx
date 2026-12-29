@@ -8,6 +8,7 @@ import {
   Maximize2,
   X,
 } from "lucide-react";
+import { CONTACT } from "../tokens";
 import { THUMBNAIL_ITEMS, type Thumbnail } from "../thumbnails";
 import { ThumbnailImage } from "./ThumbnailImage";
 import { EASE_OUT, Reveal } from "./reveal";
@@ -204,7 +205,9 @@ export function PortfolioSection() {
             </p>
           </div>
           <a
-            href="#contact"
+            href={CONTACT.briefHref}
+            target="_blank"
+            rel="noopener noreferrer"
             className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-[0.94rem] font-semibold text-white transition-[background-color,border-color,transform] hover:border-white/40 hover:bg-white/20 active:scale-[0.98]"
           >
             Start a project
