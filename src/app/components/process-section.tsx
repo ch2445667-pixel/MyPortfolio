@@ -78,7 +78,7 @@ export function ProcessSection() {
                   delay: index * 0.09,
                   ease: EASE_OUT,
                 }}
-                className={`relative border-t border-dashed border-white/30 pb-7 pt-7 last:pb-0 lg:pb-0 lg:pt-9 ${columnPadding}`}
+                className={`relative border-t border-white/20 pb-7 pt-7 last:pb-0 lg:pb-0 lg:pt-9 ${columnPadding}`}
               >
                 <motion.span
                   aria-hidden="true"

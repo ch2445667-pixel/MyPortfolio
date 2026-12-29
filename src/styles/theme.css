@@ -18,8 +18,8 @@
   --tg-ink-muted: rgba(29, 30, 35, 0.68);
   --tg-white-muted: rgba(255, 255, 255, 0.76);
 
-  /* Micro texture: tiny × marks tiled in a 30px grid, white at low opacity. */
-  --tg-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M11.5 11.5l7 7m0-7l-7 7' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* Micro texture: tiny × marks tiled in a 16px grid, white at low opacity. */
+  --tg-pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.5 6.5l3 3m0-3l-3 3' fill='none' stroke='%23fff' stroke-opacity='.1' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
 
   --tg-font-display: 'Coconat', 'Manrope', system-ui, sans-serif;
   --tg-font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;

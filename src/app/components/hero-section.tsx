@@ -162,7 +162,7 @@ export function HeroSection() {
             <div
               key={stat.label}
               className={`flex min-w-0 flex-1 flex-col-reverse items-center gap-1.5 px-2 sm:px-5 md:px-8 ${
-                index > 0 ? "border-l border-dashed border-white/25" : ""
+                index > 0 ? "border-l border-white/20" : ""
               }`}
             >
               <dt className="text-[0.76rem] font-medium leading-[1.35] text-white-muted sm:text-[0.82rem]">

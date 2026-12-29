@@ -56,7 +56,7 @@ export function FaqSection() {
           </p>
         </Reveal>
 
-        <div className="mt-9 border-t border-dashed border-white/30 md:mt-12">
+        <div className="mt-9 border-t border-white/20 md:mt-12">
           {FAQS.map((item, index) => {
             const isOpen = openIndex === index;
             const triggerId = `faq-trigger-${index}`;
@@ -73,7 +73,7 @@ export function FaqSection() {
                   delay: index * 0.06,
                   ease: EASE_OUT,
                 }}
-                className="border-b border-dashed border-white/30"
+                className="border-b border-white/20"
               >
                 <h3>
                   <button
