@@ -22,8 +22,8 @@ This project uses **pnpm** (pinned via the `packageManager` field).
   is absolutely positioned, not fixed or sticky, so it scrolls out of view with
   the hero instead of following the reader.
   The footer is the closing CTA on ink with a gradient bottom bar holding the
-  social links and legal row, and it carries `id="contact"`, so the navbar
-  "Contact" link and the Work banner CTA scroll to it.
+  contact buttons, social links and legal row, and it carries `id="contact"`,
+  so the navbar "Contact" link and the Work banner CTA scroll to it.
 - `src/app/tokens.ts` holds the shared brand colours, font stacks, contact
   links (prefilled WhatsApp and email drafts) and social profile URLs.
 - `src/app/thumbnails.ts` is the portfolio list: alt text and image paths for
@@ -62,8 +62,9 @@ and contact links. The header repeats the compact white rounded-rectangle
 navbar over the gradient hero (logo, section links, gradient "Let's work"
 button) without a fixed position.
 Work shows the same 16 thumbnails as plain images, and the
-footer repeats the closing CTA on ink (two contact buttons) with a gradient
-bottom bar for the social links and legal row, as the `#contact` target. React
+footer repeats the closing CTA on ink (headline and subline) with a gradient
+bottom bar holding the two contact buttons, social links and legal row, as the
+`#contact` target. React
 replaces it when it mounts. The fallback is not a pixel-identical copy of the app: the lightbox
 and FAQ accordion only exist in the React version. When updating section copy,
 gallery items or contact details, update both `src/app/` and the fallback in

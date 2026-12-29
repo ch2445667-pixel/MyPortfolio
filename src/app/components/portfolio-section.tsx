@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { motion } from "motion/react";
 import {
   ArrowRight,
   ChevronLeft,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { THUMBNAIL_ITEMS, type Thumbnail } from "../thumbnails";
 import { ThumbnailImage } from "./ThumbnailImage";
+import { EASE_OUT, Reveal } from "./reveal";
 
 const ITEMS = THUMBNAIL_ITEMS;
 const TOTAL = ITEMS.length;
@@ -149,7 +151,7 @@ export function PortfolioSection() {
       className="on-light relative w-full bg-ink px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1400px]">
-        <div className="max-w-[660px]">
+        <Reveal className="max-w-[660px]">
           <h2
             id="work-heading"
             className="max-w-[19ch] text-balance font-display text-[clamp(2.05rem,4.6vw,3.5rem)] font-normal leading-[1.05] text-white"
@@ -160,23 +162,39 @@ export function PortfolioSection() {
             Recent thumbnails I&apos;ve designed for creators. Click any one to
             see it full size.
           </p>
-        </div>
+        </Reveal>
 
         <ul
           aria-label="Thumbnail portfolio"
-          className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:mt-14 lg:grid-cols-4 lg:gap-5"
+          className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:mt-14 md:grid-cols-3 lg:grid-cols-4 lg:gap-5"
         >
           {ITEMS.map((item, index) => (
-            <li key={item.id}>
+            <motion.li
+              key={item.id}
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.55,
+                delay: (index % 4) * 0.07,
+                ease: EASE_OUT,
+              }}
+            >
               <WorkCard
                 item={item}
                 onOpen={(trigger) => openLightbox(index, trigger)}
               />
-            </li>
+            </motion.li>
           ))}
         </ul>
 
-        <div className="on-dark mt-14 flex flex-col items-start gap-6 rounded-[1.75rem] bg-gradient-brand p-6 text-white sm:p-8 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10">
+        <motion.div
+          initial={{ opacity: 0, y: 28, scale: 0.98 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.65, ease: EASE_OUT }}
+          className="on-dark mt-14 flex flex-col items-start gap-6 rounded-[1.75rem] bg-gradient-brand p-6 text-white sm:p-8 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10"
+        >
           <div className="max-w-[46ch]">
             <h3 className="text-balance font-display text-[1.55rem] font-normal leading-[1.12] text-white sm:text-[1.9rem]">
               Got a video coming up?
@@ -192,12 +210,15 @@ export function PortfolioSection() {
             Start a project
             <ArrowRight className="h-4 w-4" aria-hidden />
           </a>
-        </div>
+        </motion.div>
       </div>
 
       {activeItem &&
         createPortal(
-          <div
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
             className="lightbox-overlay on-dark fixed inset-0 z-[100] overflow-y-auto"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) closeLightbox();
@@ -209,12 +230,15 @@ export function PortfolioSection() {
                 if (event.target === event.currentTarget) closeLightbox();
               }}
             >
-              <div
+              <motion.div
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
                 aria-label="Thumbnail preview"
                 onKeyDown={handleDialogKeyDown}
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.32, ease: EASE_OUT }}
                 className="relative w-full max-w-[1040px]"
               >
                 <div className="aspect-video w-full overflow-hidden rounded-xl border border-white/20 bg-ink shadow-[0_30px_80px_rgba(0,0,0,0.45)]">
@@ -258,9 +282,9 @@ export function PortfolioSection() {
                 <p aria-live="polite" className="sr-only">
                   Thumbnail {currentIndex + 1} of {TOTAL}
                 </p>
-              </div>
+              </motion.div>
             </div>
-          </div>,
+          </motion.div>,
           document.body
         )}
     </section>

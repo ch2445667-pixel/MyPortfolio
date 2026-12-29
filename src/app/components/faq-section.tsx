@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { EASE_OUT, Reveal } from "./reveal";
 
 const FAQS = [
   {
@@ -43,15 +44,17 @@ export function FaqSection() {
       className="on-dark w-full bg-gradient-brand px-5 py-20 font-body text-white sm:px-6 md:px-8 md:py-28"
     >
       <div className="mx-auto w-full max-w-[820px]">
-        <h2
-          id="faq-heading"
-          className="text-balance font-display text-[clamp(2rem,4.2vw,2.9rem)] font-normal leading-[1.05] text-white"
-        >
-          Questions before you order
-        </h2>
-        <p className="mt-4 max-w-[48ch] text-pretty text-[1rem] leading-[1.55] text-white-muted md:mt-5 md:text-[1.05rem]">
-          The things people usually want to know before sending a brief.
-        </p>
+        <Reveal>
+          <h2
+            id="faq-heading"
+            className="text-balance font-display text-[clamp(2rem,4.2vw,2.9rem)] font-normal leading-[1.05] text-white"
+          >
+            Questions before you order
+          </h2>
+          <p className="mt-4 max-w-[48ch] text-pretty text-[1rem] leading-[1.55] text-white-muted md:mt-5 md:text-[1.05rem]">
+            The things people usually want to know before sending a brief.
+          </p>
+        </Reveal>
 
         <div className="mt-9 border-t border-white/20 md:mt-12">
           {FAQS.map((item, index) => {
@@ -60,7 +63,18 @@ export function FaqSection() {
             const panelId = `faq-panel-${index}`;
 
             return (
-              <div key={item.question} className="border-b border-white/20">
+              <motion.div
+                key={item.question}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{
+                  duration: 0.5,
+                  delay: index * 0.06,
+                  ease: EASE_OUT,
+                }}
+                className="border-b border-white/20"
+              >
                 <h3>
                   <button
                     id={triggerId}
@@ -108,7 +122,7 @@ export function FaqSection() {
                     )}
                   </AnimatePresence>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

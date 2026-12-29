@@ -1,3 +1,6 @@
+import { motion } from "motion/react";
+import { EASE_OUT, Reveal } from "./reveal";
+
 const STEPS = [
   {
     number: "01",
@@ -39,7 +42,7 @@ export function ProcessSection() {
       className="on-dark relative w-full bg-gradient-brand px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1160px]">
-        <div className="max-w-[600px]">
+        <Reveal className="max-w-[600px]">
           <h2
             id="process-heading"
             className="text-balance font-display text-[clamp(2.05rem,4.6vw,3.25rem)] font-normal leading-[1.05] text-white"
@@ -50,29 +53,45 @@ export function ProcessSection() {
             Five clear steps. You always know what&apos;s happening and what
             comes next.
           </p>
-        </div>
+        </Reveal>
 
         <ol
           aria-label="Five-step thumbnail design process"
-          className="mt-12 grid grid-cols-1 md:mt-16 md:grid-cols-5"
+          className="mt-12 grid grid-cols-1 gap-x-10 sm:grid-cols-2 md:mt-16 lg:grid-cols-5 lg:gap-x-0"
         >
           {STEPS.map((step, index) => {
             const columnPadding =
               index === 0
-                ? "md:pl-0 md:pr-5"
+                ? "lg:pl-0 lg:pr-5"
                 : index === STEPS.length - 1
-                  ? "md:pl-5 md:pr-0"
-                  : "md:px-5";
+                  ? "lg:pl-5 lg:pr-0"
+                  : "lg:px-5";
 
             return (
-              <li
+              <motion.li
                 key={step.number}
-                className={`relative border-t border-white/20 pb-7 pt-7 last:pb-0 md:pb-0 md:pt-9 ${columnPadding}`}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{
+                  duration: 0.55,
+                  delay: index * 0.09,
+                  ease: EASE_OUT,
+                }}
+                className={`relative border-t border-white/20 pb-7 pt-7 last:pb-0 lg:pb-0 lg:pt-9 ${columnPadding}`}
               >
-                <span
+                <motion.span
                   aria-hidden="true"
-                  className={`absolute top-0 hidden h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-white ring-4 ring-[#4559f6] md:block ${
-                    index === 0 ? "md:left-0" : "md:left-5"
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true, amount: 0.8 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: 0.15 + index * 0.09,
+                    ease: EASE_OUT,
+                  }}
+                  className={`absolute top-0 hidden h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-white ring-4 ring-[#4559f6] lg:block ${
+                    index === 0 ? "lg:left-0" : "lg:left-5"
                   }`}
                 />
 
@@ -85,7 +104,7 @@ export function ProcessSection() {
                 <p className="mt-2 text-pretty text-[0.95rem] leading-[1.55] text-white-muted">
                   {step.description}
                 </p>
-              </li>
+              </motion.li>
             );
           })}
         </ol>

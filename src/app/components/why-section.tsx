@@ -1,3 +1,6 @@
+import { motion } from "motion/react";
+import { EASE_OUT, Reveal } from "./reveal";
+
 const REASONS = [
   {
     number: "01",
@@ -33,7 +36,7 @@ export function WhySection() {
       className="on-light relative w-full bg-ink px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1160px]">
-        <div className="max-w-[620px]">
+        <Reveal className="max-w-[620px]">
           <h2
             id="why-heading"
             className="text-balance font-display text-[clamp(2.05rem,4.6vw,3.25rem)] font-normal leading-[1.05] text-white"
@@ -44,15 +47,23 @@ export function WhySection() {
             A good-looking thumbnail isn&apos;t enough. It has to give the right
             viewer a reason to click.
           </p>
-        </div>
+        </Reveal>
 
         <div className="mt-11 grid grid-cols-1 gap-x-12 gap-y-9 md:mt-14 md:grid-cols-2 md:gap-x-14 md:gap-y-12">
-          {REASONS.map((reason) => (
-            <div
+          {REASONS.map((reason, index) => (
+            <motion.div
               key={reason.number}
-              className="border-t border-white/15 pt-6 md:pt-7"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{
+                duration: 0.55,
+                delay: (index % 2) * 0.1,
+                ease: EASE_OUT,
+              }}
+              className="group border-t border-white/15 pt-6 md:pt-7"
             >
-              <span className="block text-[0.83rem] font-semibold tabular-nums tracking-[0.14em] text-white-muted">
+              <span className="block text-[0.83rem] font-semibold tabular-nums tracking-[0.14em] text-white-muted transition-colors duration-300 group-hover:text-white">
                 {reason.number}
               </span>
               <h3 className="mt-3 text-balance font-display text-[clamp(1.25rem,1.8vw,1.55rem)] font-normal leading-[1.2] text-white">
@@ -61,7 +72,7 @@ export function WhySection() {
               <p className="mt-2.5 max-w-[48ch] text-pretty text-[0.98rem] leading-[1.55] text-white-muted md:text-[1rem]">
                 {reason.description}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import logoImg from "../../assets/brand/pfp.jpg";
+import { EASE_OUT } from "./reveal";
 
 const NAV_LINKS = [
   { id: "work", label: "Work" },
@@ -112,8 +114,11 @@ export function Navbar() {
 
   return (
     <header className="absolute inset-x-0 top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
-      <div
+      <motion.div
         ref={headerRef}
+        initial={{ opacity: 0, y: -14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: EASE_OUT }}
         className="navbar-bar on-white mx-auto w-full max-w-[960px] rounded-[10px] bg-white text-ink shadow-[0_12px_32px_rgba(0,0,0,0.25)] sm:rounded-[12px]"
       >
         <nav
@@ -150,11 +155,25 @@ export function Navbar() {
                       aria-current={isActive ? "location" : undefined}
                       className={`inline-flex min-h-11 items-center rounded-[8px] px-3 text-[0.9rem] font-medium transition-colors lg:px-3.5 lg:text-[0.92rem] ${
                         isActive
-                          ? "text-ink underline decoration-ink/60 decoration-2 underline-offset-[9px]"
+                          ? "text-ink"
                           : "text-ink-muted hover:bg-ink/5 hover:text-ink"
                       }`}
                     >
-                      {link.label}
+                      <span className="relative">
+                        {link.label}
+                        {isActive && (
+                          <motion.span
+                            layoutId="nav-active"
+                            aria-hidden="true"
+                            className="absolute inset-x-0 -bottom-[9px] h-0.5 rounded-full bg-ink"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 34,
+                            }}
+                          />
+                        )}
+                      </span>
                     </a>
                   </li>
                 );
@@ -165,7 +184,7 @@ export function Navbar() {
               <a
                 href="#contact"
                 onClick={closeMenu}
-                className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-gradient-brand px-3.5 text-[0.85rem] font-semibold text-white transition-[filter] hover:brightness-110 sm:gap-2 sm:px-5 sm:text-[0.9rem]"
+                className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-gradient-brand px-3.5 text-[0.85rem] font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] sm:gap-2 sm:px-5 sm:text-[0.9rem]"
               >
                 Let&apos;s work
                 <ArrowRight
@@ -181,7 +200,7 @@ export function Navbar() {
                 aria-expanded={menuOpen}
                 aria-controls="mobile-menu"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-ink/25 text-ink transition-colors hover:border-transparent hover:bg-gradient-brand hover:text-white md:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-ink/25 text-ink transition-[color,background-color,border-color,transform] hover:border-transparent hover:bg-gradient-brand hover:text-white active:scale-95 md:hidden"
               >
                 {menuOpen ? (
                   <X className="h-5 w-5" aria-hidden />
@@ -192,34 +211,45 @@ export function Navbar() {
             </div>
           </div>
 
-          <div
-            id="mobile-menu"
-            className={`${menuOpen ? "block" : "hidden"} mt-2.5 border-t border-ink/10 pt-2.5 md:hidden`}
-          >
-            <ul className="flex flex-col gap-1">
-              {NAV_LINKS.map((link) => {
-                const isActive = activeSection === link.id;
-                return (
-                  <li key={link.id}>
-                    <a
-                      href={`#${link.id}`}
-                      onClick={closeMenu}
-                      aria-current={isActive ? "location" : undefined}
-                      className={`flex min-h-12 items-center rounded-[10px] px-4 text-[0.98rem] font-medium transition-colors ${
-                        isActive
-                          ? "bg-gradient-brand text-white"
-                          : "text-ink-muted hover:bg-ink/5 hover:text-ink"
-                      }`}
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <AnimatePresence initial={false}>
+            {menuOpen && (
+              <motion.div
+                key="mobile-menu"
+                id="mobile-menu"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.26, ease: EASE_OUT }}
+                className="overflow-hidden md:hidden"
+              >
+                <div className="mt-2.5 border-t border-ink/10 pb-1 pt-2.5">
+                  <ul className="flex flex-col gap-1">
+                    {NAV_LINKS.map((link) => {
+                      const isActive = activeSection === link.id;
+                      return (
+                        <li key={link.id}>
+                          <a
+                            href={`#${link.id}`}
+                            onClick={closeMenu}
+                            aria-current={isActive ? "location" : undefined}
+                            className={`flex min-h-12 items-center rounded-[10px] px-4 text-[0.98rem] font-medium transition-colors ${
+                              isActive
+                                ? "bg-gradient-brand text-white"
+                                : "text-ink-muted hover:bg-ink/5 hover:text-ink"
+                            }`}
+                          >
+                            {link.label}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </nav>
-      </div>
+      </motion.div>
     </header>
   );
 }
