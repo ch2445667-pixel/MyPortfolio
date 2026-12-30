@@ -6,21 +6,21 @@
  * step (all durations in seconds).
  */
 export const INTRO = {
-  /** How long the heading characters flicker before settling on the real text. */
-  scramble: 0.95,
-  /** Pause on the settled heading before it lifts off. */
-  hold: 0.16,
+  /** How long the typing + scramble reveal runs before settling. */
+  scramble: 1.75,
+  /** Brief poised pause on the settled heading before it lifts off. */
+  hold: 0.28,
   /** Duration of the heading's glide from screen centre to its hero slot. */
-  slide: 0.95,
+  slide: 1.05,
   /** Delay before the navbar drops in (while the heading is still rising). */
-  navDelay: 1.42,
-  /** Delay before the marquee fades up once the heading has landed. */
-  marqueeDelay: 0.16,
+  navDelay: 2.28,
+  /** Delay before the marquee fades up (0 = simultaneously with the navbar). */
+  marqueeDelay: 0,
 } as const;
 
-/** Smooth ease-in-out for the heading's glide (soft lift-off, soft landing). */
+/** Smooth deceleration curve for the heading's glide. */
 export const INTRO_SLIDE_EASE: [number, number, number, number] = [
-  0.65, 0, 0.35, 1,
+  0.22, 1, 0.36, 1,
 ];
 
 /**

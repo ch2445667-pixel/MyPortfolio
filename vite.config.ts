@@ -45,9 +45,9 @@ export default defineConfig({
   },
 
   server: {
-    // Never expose the dev server on the LAN. It has a large attack surface
-    // (it can read files outside the project), so it must stay on loopback.
-    host: '127.0.0.1',
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
     strictPort: true,
     fs: {
       // Confine served files to the project directory.

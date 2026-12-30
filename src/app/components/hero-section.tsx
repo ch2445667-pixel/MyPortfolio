@@ -17,7 +17,7 @@ import {
 } from "motion/react";
 import { THUMBNAIL_ITEMS, type Thumbnail } from "../thumbnails";
 import { ThumbnailImage } from "./ThumbnailImage";
-import { EASE_OUT, REVEAL_ITEM, STAGGER } from "./reveal";
+import { EASE_OUT } from "./reveal";
 import { INTRO, INTRO_SLIDE_EASE, shouldPlayIntro } from "../intro";
 
 // Interleaved so the two marquee rows never show adjacent pieces side by side.
@@ -26,24 +26,33 @@ const ROW_TWO = THUMBNAIL_ITEMS.filter((_, index) => index % 2 === 1);
 
 const HERO_TITLE = "Your videos deserve to be clicked.";
 
-// Glyphs the heading flickers through before each character settles, sorted
-// into width bands so a wide random glyph never lands in the cell of a narrow
-// letter (which would make neighbouring characters collide during the decode).
+// Clean, case- and width-matched letter pools so scrambling glyphs stay crisp
+// and never jitter widths or look like noisy symbols.
 const GLYPH_POOLS = {
-  narrow: "iljtfr.,:;'!|1I",
-  medium: "acenosuvxzghpqybkd23567890-=+<>?/",
-  wide: "wmWM@#%&$~ABCDEFGHKNOPQRSUVXYZ",
+  narrowLower: "iljtrf",
+  mediumLower: "acenosuvxzghpqybkd",
+  wideLower: "wm",
+  narrowUpper: "ILTJ",
+  mediumUpper: "ACEFNRSUVXZGHBDKPQY",
+  wideUpper: "WM",
 };
 const NARROW_CHAR = /[iljtfr.,:;'!|1I]/;
-const WIDE_CHAR = /[wmWM@#%&$~]/;
+const WIDE_CHAR = /[wmWM]/;
 
-/** A random glyph with roughly the same width as the character it replaces. */
 function scrambleGlyphFor(ch: string): string {
+  if (ch === "." || ch === "," || ch === "!" || ch === "?") return ch;
+  const isUpper = ch >= "A" && ch <= "Z";
   const pool = NARROW_CHAR.test(ch)
-    ? GLYPH_POOLS.narrow
+    ? isUpper
+      ? GLYPH_POOLS.narrowUpper
+      : GLYPH_POOLS.narrowLower
     : WIDE_CHAR.test(ch)
-      ? GLYPH_POOLS.wide
-      : GLYPH_POOLS.medium;
+      ? isUpper
+        ? GLYPH_POOLS.wideUpper
+        : GLYPH_POOLS.wideLower
+      : isUpper
+        ? GLYPH_POOLS.mediumUpper
+        : GLYPH_POOLS.mediumLower;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
@@ -100,12 +109,12 @@ function StatValue({
 }
 
 /**
- * The heading text while it decodes: every real character stays in flow as an
- * invisible cell (so line breaks and the heading's box never move) while a
- * random glyph flickers on top of it; characters then settle left to right
- * into the real words. Once settled the plain text renders, so the swap is
- * invisible. The caller labels the heading with the real title for assistive
- * tech, so the flickering glyphs are hidden from it.
+ * Smooth typing + scramble reveal (zero React re-renders during playback):
+ * - Characters type in left to right behind a subtle glowing brand-blue caret.
+ * - Only the leading ~3 characters scramble through clean, case-matched letters
+ *   in a soft accent blue before locking crisply into pure white.
+ * - Direct DOM mutations inside requestAnimationFrame keep playback silky at
+ *   60–120fps, while invisible sizing cells lock line breaks from frame 0.
  */
 function ScrambleText({
   text,
@@ -116,8 +125,6 @@ function ScrambleText({
   active: boolean;
   onResolved: () => void;
 }) {
-  // Words are kept atomic (nowrap inline-blocks) so the scramble wraps at the
-  // same word boundaries as the final heading at every viewport width.
   const words = useMemo(() => {
     let offset = 0;
     return text.split(" ").map((word) => {
@@ -130,62 +137,105 @@ function ScrambleText({
     });
   }, [text]);
 
-  const [display, setDisplay] = useState(() =>
-    Array.from(text).map((ch) => (ch === " " ? " " : scrambleGlyphFor(ch)))
-  );
   const [resolved, setResolved] = useState(!active);
+  const glyphRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const caretRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const onResolvedRef = useRef(onResolved);
   onResolvedRef.current = onResolved;
 
   useEffect(() => {
     if (!active) {
-      setDisplay(Array.from(text));
       setResolved(true);
       return;
     }
 
     setResolved(false);
     const chars = Array.from(text);
-    const last = Math.max(1, chars.length - 1);
-    // Every character settles at its own slightly random moment, sweeping
-    // across the line, while unresolved characters keep flickering.
-    const resolveAt = chars.map((ch, i) =>
-      ch === " " ? 0 : 0.12 + 0.6 * (i / last) + Math.random() * 0.14
-    );
+    const total = chars.length;
+    const typeDuration = INTRO.scramble - 0.14; // leave a short beat for caret fade
+    const decodeWindow = 3.2; // only the leading ~3 typed characters scramble
+    const flickerMs = 58;
+    const lastFlicker = new Array<number>(total).fill(0);
+    const settled = new Array<boolean>(total).fill(false);
+
+    // Non-space indices so the caret only attaches to visible characters.
+    let activeCaretIdx = -1;
+    let raf = 0;
     const startedAt = performance.now();
-    let frame = 0;
-    let paintedAt = 0;
-    let releaseTimer = 0;
 
     const tick = (now: number) => {
       const elapsed = (now - startedAt) / 1000;
+      const rawT = Math.min(1, elapsed / typeDuration);
+      // Gentle ease-out so typing flows briskly and lands softly.
+      const easedT = 1 - Math.pow(1 - rawT, 1.18);
+      const cursorPos = easedT * (total + decodeWindow);
+      const leadIdx = Math.min(total - 1, Math.floor(cursorPos));
+
+      let nextCaretIdx = -1;
+      for (let i = 0; i < total; i++) {
+        const ch = chars[i];
+        const el = glyphRefs.current[i];
+        if (ch === " " || !el) continue;
+
+        if (i > leadIdx) {
+          // Not typed yet.
+          el.style.opacity = "0";
+          el.style.transform = "translateY(2px)";
+        } else if (i <= cursorPos - decodeWindow || rawT >= 1) {
+          // Locked into its final crisp white character.
+          if (!settled[i]) {
+            settled[i] = true;
+            el.textContent = ch;
+            el.style.color = "#FFFFFF";
+            el.style.opacity = "1";
+            el.style.transform = "translateY(0)";
+          }
+          nextCaretIdx = i;
+        } else {
+          // Active scramble window right behind the typing caret.
+          const dist = cursorPos - i; // 0 (brand-new) .. decodeWindow (about to lock)
+          const t = Math.max(0, Math.min(1, dist / decodeWindow));
+          if (now - lastFlicker[i] >= flickerMs) {
+            lastFlicker[i] = now;
+            el.textContent = scrambleGlyphFor(ch);
+          }
+          el.style.color = t > 0.45 ? "#B4C0FF" : "#7F93FF";
+          el.style.opacity = String(0.55 + t * 0.4);
+          el.style.transform = `translateY(${((1 - t) * 2).toFixed(2)}px)`;
+          nextCaretIdx = i;
+        }
+      }
+
+      // Keep the glowing caret right at the leading typing head across line wraps.
+      const targetCaret =
+        elapsed >= typeDuration + 0.06
+          ? -1
+          : nextCaretIdx;
+
+      if (targetCaret !== activeCaretIdx) {
+        if (activeCaretIdx >= 0 && caretRefs.current[activeCaretIdx]) {
+          caretRefs.current[activeCaretIdx]!.style.opacity = "0";
+        }
+        if (targetCaret >= 0 && caretRefs.current[targetCaret]) {
+          caretRefs.current[targetCaret]!.style.opacity = "1";
+        }
+        activeCaretIdx = targetCaret;
+      }
+
       if (elapsed >= INTRO.scramble) {
-        setDisplay(chars);
+        if (activeCaretIdx >= 0 && caretRefs.current[activeCaretIdx]) {
+          caretRefs.current[activeCaretIdx]!.style.opacity = "0";
+        }
         setResolved(true);
-        // Let the settled heading paint for a beat before it lifts off.
-        releaseTimer = window.setTimeout(() => onResolvedRef.current(), 70);
+        onResolvedRef.current();
         return;
       }
-      if (now - paintedAt >= 42) {
-        paintedAt = now;
-        setDisplay(
-          chars.map((ch, i) =>
-            ch === " "
-              ? " "
-              : elapsed >= resolveAt[i]
-                ? ch
-                : scrambleGlyphFor(ch)
-          )
-        );
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
 
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(releaseTimer);
+      raf = requestAnimationFrame(tick);
     };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [active, text]);
 
   if (resolved) return <>{text}</>;
@@ -199,9 +249,33 @@ function ScrambleText({
             {word.map(({ ch, index }) => (
               <span key={index} className="relative inline-block">
                 <span className="opacity-0">{ch}</span>
-                <span className="absolute inset-0 text-center">
-                  {display[index]}
+                <span
+                  ref={(el) => {
+                    glyphRefs.current[index] = el;
+                  }}
+                  className="pointer-events-none absolute inset-0 text-center will-change-[opacity,transform]"
+                  style={{
+                    opacity: 0,
+                    transform: "translateY(2px)",
+                    transition:
+                      "color 140ms ease, opacity 120ms ease-out, transform 160ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  }}
+                >
+                  {ch}
                 </span>
+                <span
+                  ref={(el) => {
+                    caretRefs.current[index] = el;
+                  }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-full top-[0.09em] ml-[2px] h-[0.82em] w-[2.5px] rounded-full"
+                  style={{
+                    opacity: 0,
+                    backgroundColor: "#7F93FF",
+                    boxShadow: "0 0 12px rgba(127, 147, 255, 0.85)",
+                    transition: "opacity 120ms ease-out",
+                  }}
+                />
               </span>
             ))}
           </span>
@@ -265,9 +339,15 @@ export function HeroSection() {
     playIntro ? "scramble" : "done"
   );
   const settled = phase === "done";
+  // Synced to the exact millisecond of the navbar drop-in (INTRO.navDelay) so
+  // the navbar, body copy, stats, and marquee all arrive together in one beat.
+  const [revealed, setRevealed] = useState(!playIntro);
   const headingY = useMotionValue(0);
+  const coverOpacity = useMotionValue(playIntro ? 1 : 0);
   const slideRef = useRef<{ stop: () => void } | null>(null);
+  const coverFadeRef = useRef<{ stop: () => void } | null>(null);
   const holdRef = useRef(0);
+  const revealTimerRef = useRef(0);
 
   // Scroll-linked depth: the headline drifts up and fades as the hero leaves,
   // while the marquee softens behind it.
@@ -304,13 +384,27 @@ export function HeroSection() {
   const startSlide = useCallback(() => {
     setPhase("slide");
     holdRef.current = window.setTimeout(() => {
+      coverFadeRef.current = animate(coverOpacity, 0, {
+        duration: INTRO.slide,
+        ease: INTRO_SLIDE_EASE,
+      });
       slideRef.current = animate(headingY, 0, {
         duration: INTRO.slide,
         ease: INTRO_SLIDE_EASE,
         onComplete: () => setPhase("done"),
       });
     }, INTRO.hold * 1000);
-  }, [headingY]);
+  }, [headingY, coverOpacity]);
+
+  // Reveal body text, stats, and marquee at the exact same moment as Navbar.
+  useEffect(() => {
+    if (!playIntro) return;
+    revealTimerRef.current = window.setTimeout(
+      () => setRevealed(true),
+      INTRO.navDelay * 1000
+    );
+    return () => window.clearTimeout(revealTimerRef.current);
+  }, [playIntro]);
 
   // Scrolling before the heading lands cuts the intro short: it snaps to its
   // slot and everything is shown at once.
@@ -320,19 +414,25 @@ export function HeroSection() {
     const skip = () => {
       if (window.scrollY <= 8) return;
       window.clearTimeout(holdRef.current);
+      window.clearTimeout(revealTimerRef.current);
       slideRef.current?.stop();
+      coverFadeRef.current?.stop();
+      coverOpacity.set(0);
       headingY.set(0);
+      setRevealed(true);
       setPhase("done");
     };
 
     window.addEventListener("scroll", skip, { passive: true });
     return () => window.removeEventListener("scroll", skip);
-  }, [playIntro, phase, headingY]);
+  }, [playIntro, phase, headingY, coverOpacity]);
 
   useEffect(
     () => () => {
       window.clearTimeout(holdRef.current);
+      window.clearTimeout(revealTimerRef.current);
       slideRef.current?.stop();
+      coverFadeRef.current?.stop();
     },
     []
   );
@@ -344,12 +444,19 @@ export function HeroSection() {
       aria-labelledby="hero-heading"
       className="on-dark relative w-full overflow-hidden bg-pattern-gradient font-body text-white"
     >
+      {/* Intro backdrop: ink black with matching pattern texture, fades out to
+          reveal the hero gradient as the heading slides into place. */}
+      {playIntro && !settled && (
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: coverOpacity }}
+          className="pointer-events-none fixed inset-0 z-20 bg-ink bg-pattern-light"
+        />
+      )}
+
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        variants={STAGGER}
-        initial="hidden"
-        animate={settled ? "show" : "hidden"}
-        className="mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-36 text-center sm:px-6 sm:pt-40 md:pb-10 md:pt-44"
+        className="relative z-30 mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-36 text-center sm:px-6 sm:pt-40 md:pb-10 md:pt-44"
       >
         <motion.h1
           ref={headingRef}
@@ -366,7 +473,9 @@ export function HeroSection() {
         </motion.h1>
 
         <motion.p
-          variants={REVEAL_ITEM}
+          initial={playIntro ? { opacity: 0, y: 18 } : false}
+          animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
           className="mt-5 max-w-[56ch] text-pretty text-[0.98rem] leading-[1.55] text-white-muted sm:text-[1.05rem] md:mt-6"
         >
           I&apos;m Muhammad Tanzeel, a YouTube thumbnail designer. I turn
@@ -375,7 +484,9 @@ export function HeroSection() {
         </motion.p>
 
         <motion.dl
-          variants={REVEAL_ITEM}
+          initial={playIntro ? { opacity: 0, y: 18 } : false}
+          animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
           className="mt-9 flex w-full max-w-[620px] items-stretch justify-center md:mt-11"
         >
           {STATS.map((stat, index) => (
@@ -392,7 +503,7 @@ export function HeroSection() {
                 <StatValue
                   to={stat.value}
                   suffix={stat.suffix}
-                  active={settled}
+                  active={revealed}
                 />
               </dd>
             </div>
@@ -400,15 +511,14 @@ export function HeroSection() {
         </motion.dl>
       </motion.div>
 
-      <motion.div style={{ opacity: marqueeOpacity }} className="pb-10 md:pb-14">
+      <motion.div
+        style={{ opacity: marqueeOpacity }}
+        className="relative z-30 pb-10 md:pb-14"
+      >
         <motion.div
           initial={playIntro ? { opacity: 0, y: 18 } : false}
-          animate={settled ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-          transition={{
-            duration: 0.9,
-            delay: settled && playIntro ? INTRO.marqueeDelay : 0,
-            ease: EASE_OUT,
-          }}
+          animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
           aria-hidden="true"
           className="marquee marquee-mask flex flex-col gap-2.5 overflow-hidden md:gap-3.5"
         >

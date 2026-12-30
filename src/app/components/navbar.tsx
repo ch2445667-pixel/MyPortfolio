@@ -4,7 +4,6 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
-  useSpring,
   useTransform,
 } from "motion/react";
 import { ArrowRight, Menu, X } from "lucide-react";
@@ -29,9 +28,37 @@ const SECTION_IDS = [
 ] as const;
 
 // Scroll geometry for the morph (px).
-const MORPH_START_PX = 10; // scrolling starts dissolving the bar
-const MORPH_RANGE_PX = 140; // fully a progress bar after this much scroll
-const COLLAPSE_PX = 74; // content is hidden and non-interactive past here
+const MORPH_START_PX = 0; // morph begins on the very first pixel of scroll
+const MORPH_RANGE_PX = 120; // fully settled as a progress bar after this much scroll
+const COLLAPSE_PX = 40; // content is hidden and non-interactive once faded out
+
+// Target geometry for the collapsed rectangular progress bar (px).
+const TARGET_TOP_GAP_PX = 10;
+const BAR_RADIUS_COLLAPSED_PX = 4;
+
+interface BarMetrics {
+  restHeight: number;
+  targetHeight: number;
+  restRadius: number;
+  shiftY: number;
+}
+
+function getBarMetrics(): BarMetrics {
+  if (typeof window === "undefined") {
+    return { restHeight: 64, targetHeight: 16, restRadius: 12, shiftY: -26 };
+  }
+  const w = window.innerWidth;
+  if (w < 640) {
+    // Matches pt-6 (24px), h-[60px], rounded-[10px]
+    return { restHeight: 60, targetHeight: 14, restRadius: 10, shiftY: TARGET_TOP_GAP_PX - 24 };
+  }
+  if (w < 768) {
+    // Matches sm:pt-8 (32px), sm:h-16 (64px), sm:rounded-xl (12px)
+    return { restHeight: 64, targetHeight: 16, restRadius: 12, shiftY: TARGET_TOP_GAP_PX - 32 };
+  }
+  // Matches md:pt-9 (36px), sm:h-16 (64px), sm:rounded-xl (12px)
+  return { restHeight: 64, targetHeight: 16, restRadius: 12, shiftY: TARGET_TOP_GAP_PX - 36 };
+}
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -43,17 +70,17 @@ function morphFor(scrollY: number) {
 
 /**
  * Top bar. At rest it is the compact white rounded card on the gradient hero
- * (logo + wordmark, section links, gradient "Let's work" button). It is fixed
- * to the top of the viewport, and as the reader scrolls it becomes the
- * scroll-progress bar in the same rounded-rectangle footprint: the content
- * scales down and fades, the white surface fades into a dark glass track, and
- * a light fill grows left to right with the page scroll progress. Scrolling
- * back to the top restores the full white bar.
+ * (logo + wordmark, section links, gradient "Let's work" button). As the
+ * reader scrolls, it smoothly moves up to the top edge, compresses to a sleek
+ * rectangular progress bar (not pill-shaped, not hairline-thin), and fills
+ * left to right with crisp rectangular edges inside a dark glass track.
+ * Scrolling back to the top expands it back into the full navigation bar.
  */
 export function Navbar() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => scrollYNow() > COLLAPSE_PX);
+  const [metrics, setMetrics] = useState<BarMetrics>(() => getBarMetrics());
   const playIntro = useMemo(() => shouldPlayIntro(), []);
   // While the intro plays the bar drops in near the end of the heading's
   // slide. If the visitor scrolls first, reveal it straight away instead.
@@ -63,41 +90,52 @@ export function Navbar() {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const collapsedRef = useRef(collapsed);
 
-  // Raw scroll inputs; springs smooth the morph and the progress fill. With
-  // reduced motion the bar follows the scroll position directly instead.
+  useEffect(() => {
+    const syncMetrics = () => setMetrics(getBarMetrics());
+    syncMetrics();
+    window.addEventListener("resize", syncMetrics);
+    return () => window.removeEventListener("resize", syncMetrics);
+  }, []);
+
+  // Direct scroll-linked MotionValues (no spring lag) so the morph and
+  // progress fill move in exact 1:1 lockstep with the user's scroll position.
   const prefersReducedMotion = useReducedMotion();
   const rawProgress = useMotionValue(0);
   const morphRaw = useMotionValue(morphFor(scrollYNow()));
-  const progressSpring = useSpring(rawProgress, {
-    stiffness: 180,
-    damping: 30,
-    mass: 0.4,
-    restDelta: 0.001,
-  });
-  const morphSpring = useSpring(morphRaw, {
-    stiffness: 230,
-    damping: 32,
-    mass: 0.5,
-    restDelta: 0.001,
-  });
-  const progress = prefersReducedMotion ? rawProgress : progressSpring;
-  const morph = prefersReducedMotion ? morphRaw : morphSpring;
+  const progress = rawProgress;
+  const morph = morphRaw;
 
-  // Morph outputs. The bar keeps its exact footprint, radius and top gap at
-  // every scroll position; only its surface, fill and content change.
-  // The resting white card cross-fades into a dark glass track so the
-  // progress bar stays legible on both the gradient and the ink sections
-  // (and at 100%, when its light fill would otherwise vanish on the gradient).
-  const whiteOpacity = useTransform(morph, [0, 0.5], [1, 0]);
-  const glassOpacity = useTransform(morph, [0.2, 0.8], [0, 1]);
-  // Rounded clip keeps the leading end of the fill pill-shaped at any value.
+  // Scroll-linked morph outputs starting immediately at scroll pixel 1:
+  // 1) Content fades and lifts cleanly out over the first third of the morph.
+  // 2) Bar compresses in height, sharpens corners to a crisp rectangle, and
+  //    glides directly up to the top edge in sync with scroll.
+  // 3) Frosted glass track replaces white surface, and the flush fill +
+  //    border rim share the exact same live borderRadius so the left edge
+  //    stays seamlessly curved with zero dark gap or clipped corner seam.
+  const barHeight = useTransform(
+    morph,
+    [0, 1],
+    [metrics.restHeight, metrics.targetHeight]
+  );
+  const barRadius = useTransform(
+    morph,
+    [0, 1],
+    [metrics.restRadius, BAR_RADIUS_COLLAPSED_PX]
+  );
+  const barY = useTransform(morph, [0, 1], [0, metrics.shiftY]);
+  const whiteOpacity = useTransform(morph, [0, 0.55], [1, 0]);
+  const glassOpacity = useTransform(morph, [0.1, 0.6], [0, 1]);
+  const fillOpacity = useTransform(morph, [0.15, 0.55], [0, 1]);
+  // Plain rectangular clip (no hardcoded corner radius): the wrapper's live
+  // borderRadius shapes the left corners concentrically while the leading edge
+  // stays razor-sharp and geometric at every scroll percentage.
   const fillClip = useTransform(
     progress,
-    (value) => `inset(0 ${((1 - value) * 100).toFixed(2)}% 0 0 round 999px)`
+    (value) => `inset(0 ${((1 - value) * 100).toFixed(3)}% 0 0)`
   );
-  const contentOpacity = useTransform(morph, [0, 0.42], [1, 0]);
-  const contentScale = useTransform(morph, [0, 1], [1, 0.9]);
-  const contentY = useTransform(morph, [0, 1], [0, -5]);
+  const contentOpacity = useTransform(morph, [0, 0.32], [1, 0]);
+  const contentScale = useTransform(morph, [0, 0.32], [1, 0.97]);
+  const contentY = useTransform(morph, [0, 0.32], [0, -6]);
 
   // Drop-in cue for the intro. A scroll before the cue reveals the bar at once.
   useEffect(() => {
@@ -164,12 +202,21 @@ export function Navbar() {
       setActiveSection((previous) => (previous === next ? previous : next));
     };
 
+    const syncMotion = () => {
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      rawProgress.set(max > 0 ? clamp01(y / max) : 0);
+      morphRaw.set(morphFor(y));
+    };
+
     const onScroll = () => {
+      syncMotion();
       if (!frame) {
         frame = window.requestAnimationFrame(update);
       }
     };
 
+    syncMotion();
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -256,32 +303,64 @@ export function Navbar() {
         collapsed ? "pointer-events-none" : ""
       }`}
     >
+      {/* Subtle feathered blur along the top edge as the bar collapses. */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          opacity: glassOpacity,
+          WebkitMaskImage:
+            "linear-gradient(to bottom, black 0%, black 40%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, black 0%, black 40%, transparent 100%)",
+        }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-14 backdrop-blur-[6px]"
+      />
+
       <motion.div
         initial={playIntro ? { opacity: 0, y: -18 } : false}
         animate={barShown ? { opacity: 1, y: 0 } : { opacity: 0, y: -18 }}
         transition={{ duration: 0.6, ease: EASE_OUT }}
-        className="mx-auto w-full max-w-[960px] pt-6 sm:pt-8 md:pt-9"
+        className="relative mx-auto w-full max-w-[960px] pt-6 sm:pt-8 md:pt-9"
       >
-        <div className="navbar-bar on-white relative h-[60px] w-full overflow-hidden rounded-[10px] text-ink shadow-[0_12px_32px_rgba(0,0,0,0.25)] sm:h-16 sm:rounded-xl">
+        <motion.div
+          style={{
+            height: barHeight,
+            borderRadius: barRadius,
+            y: barY,
+          }}
+          className="navbar-bar on-white relative isolate w-full overflow-hidden text-ink shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
+        >
           {/* Resting white surface. */}
           <motion.div
             aria-hidden="true"
-            style={{ opacity: whiteOpacity }}
+            style={{ opacity: whiteOpacity, borderRadius: barRadius }}
             className="absolute inset-0 bg-white"
           />
 
-          {/* Collapsed track: dark frosted glass with a hairline rim. */}
+          {/* Collapsed track: soft translucent frosted glass rectangle. */}
           <motion.div
             aria-hidden="true"
-            style={{ opacity: glassOpacity }}
-            className="absolute inset-0 bg-ink/50 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.24)] backdrop-blur-md"
+            style={{ opacity: glassOpacity, borderRadius: barRadius }}
+            className="absolute inset-0 bg-[#1D1E23]/18 backdrop-blur-md"
           />
 
-          {/* Progress fill: grows left to right with the page scroll. */}
+          {/* Progress fill: flush to the outer edge with matching live radius so no dark gap shows on the left while morphing. */}
           <motion.div
             aria-hidden="true"
-            style={{ clipPath: fillClip }}
-            className="absolute inset-0 bg-linear-to-r from-white to-[#D9E0FF]"
+            style={{ opacity: fillOpacity, borderRadius: barRadius }}
+            className="absolute inset-0 overflow-hidden"
+          >
+            <motion.div
+              style={{ clipPath: fillClip }}
+              className="h-full w-full bg-linear-to-r from-[#DCE4FF] to-white"
+            />
+          </motion.div>
+
+          {/* Crisp glass rim drawn cleanly above the fill using the same live radius. */}
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: glassOpacity, borderRadius: barRadius }}
+            className="pointer-events-none absolute inset-0 border border-white/38"
           />
 
           <motion.nav
@@ -381,7 +460,7 @@ export function Navbar() {
               </div>
             </div>
           </motion.nav>
-        </div>
+        </motion.div>
 
         <AnimatePresence initial={false}>
           {menuOpen && !collapsed && (
