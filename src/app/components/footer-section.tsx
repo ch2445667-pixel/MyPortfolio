@@ -12,7 +12,6 @@ import { EASE_OUT, Reveal } from "./reveal";
 export function FooterSection() {
   return (
     <footer
-      id="contact"
       aria-labelledby="contact-heading"
       className="on-light w-full bg-ink bg-pattern-light font-body text-white"
     >

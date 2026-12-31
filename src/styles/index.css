@@ -167,6 +167,94 @@
   overscroll-behavior: contain;
 }
 
+/* Stacked sections (see src/app/components/section-stack.tsx).
+   Each wrapper owns a sticky panel plus one viewport of scroll room. The next
+   wrapper is pulled up over that room, so the incoming panel slides over the
+   previous panel while the previous panel stays pinned with its bottom edge
+   on the fold (top = viewport height - panel height, measured in JS as
+   --stack-h). z-index is set inline per section (later paints on top). */
+:root {
+  --stack-room: 100svh;
+}
+
+.stack-item {
+  position: relative;
+}
+
+.stack-item--pulled {
+  margin-top: calc(-1 * var(--stack-room));
+}
+
+.stack-panel {
+  position: sticky;
+  /* Until JS measures the panel (before first paint) assume one viewport tall,
+     so the sticky inset never shoves the hero down during its first layout. */
+  top: calc(var(--stack-room) - var(--stack-h, 100svh));
+  overflow: clip;
+  border-radius: clamp(20px, 2.2vw, 32px) clamp(20px, 2.2vw, 32px) 0 0;
+  background-color: var(--tg-ink);
+  box-shadow: 0 -28px 64px -20px rgba(0, 0, 0, 0.5);
+}
+
+/* Every panel fills at least one viewport, so an incoming panel always covers
+   the one behind it completely when it arrives. */
+.stack-panel > :where(section, footer) {
+  min-height: var(--stack-room);
+  isolation: isolate;
+}
+
+/* Hero: no card edge at the top of the page; the marquee sits on the fold. */
+.stack-item--first .stack-panel {
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.stack-item--first .stack-panel > section {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack-item--first .stack-panel > section > :last-child {
+  margin-top: auto;
+}
+
+/* Footer: no pin and no room after it; its inner column fills the viewport so
+   the closing CTA sits centred with the gradient bar on the fold. */
+.stack-item--last .stack-panel {
+  position: relative;
+  top: auto;
+}
+
+.stack-item--last .stack-panel > footer {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack-item--last .footer-cta {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.stack-room {
+  height: var(--stack-room);
+}
+
+/* Nothing follows the footer, so it keeps no trailing scroll room. */
+.stack-item--last .stack-room {
+  height: 0;
+}
+
+/* Dimming veil that fades in over a panel while the next one covers it. */
+.stack-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  background-color: #0a0b10;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -182,5 +270,41 @@
   /* Rows stay still for visitors who ask for less motion. */
   .marquee-track {
     animation-play-state: paused;
+  }
+
+  /* Plain flowing page: no pinning, overlap, scaling, dimming or card edges. */
+  :root {
+    --stack-room: 0px;
+  }
+
+  .stack-panel {
+    position: relative;
+    top: auto;
+    overflow: visible;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    transform: none !important;
+  }
+
+  .stack-panel > :where(section, footer) {
+    min-height: 0;
+  }
+
+  .stack-item--first .stack-panel > section {
+    display: block;
+  }
+
+  .stack-item--last .stack-panel > footer {
+    display: block;
+  }
+
+  .stack-item--last .footer-cta {
+    flex: none;
+  }
+
+  .stack-room,
+  .stack-shade {
+    display: none;
   }
 }

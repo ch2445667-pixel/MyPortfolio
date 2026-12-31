@@ -37,7 +37,6 @@ const STEPS = [
 export function ProcessSection() {
   return (
     <section
-      id="process"
       aria-labelledby="process-heading"
       className="on-dark relative w-full bg-pattern-gradient px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >

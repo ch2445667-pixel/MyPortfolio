@@ -31,7 +31,6 @@ const REASONS = [
 export function WhySection() {
   return (
     <section
-      id="why"
       aria-labelledby="why-heading"
       className="on-light relative w-full bg-ink bg-pattern-light px-5 py-20 font-body text-white sm:px-6 md:px-12 md:py-28"
     >

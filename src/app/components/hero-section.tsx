@@ -6,18 +6,19 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   animate,
   motion,
   useInView,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useTransform,
 } from "motion/react";
 import { THUMBNAIL_ITEMS, type Thumbnail } from "../thumbnails";
 import { ThumbnailImage } from "./ThumbnailImage";
 import { EASE_OUT } from "./reveal";
+import { useStackLeave } from "./section-stack";
 import { INTRO, INTRO_SLIDE_EASE, shouldPlayIntro } from "../intro";
 
 // Interleaved so the two marquee rows never show adjacent pieces side by side.
@@ -327,7 +328,6 @@ function MarqueeRow({
 }
 
 export function HeroSection() {
-  const heroRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -349,24 +349,23 @@ export function HeroSection() {
   const holdRef = useRef(0);
   const revealTimerRef = useRef(0);
 
-  // Scroll-linked depth: the headline drifts up and fades as the hero leaves,
-  // while the marquee softens behind it.
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
+  // Scroll-linked depth: while the Work panel slides over the pinned hero,
+  // the headline drifts up and fades and the marquee softens behind it.
+  const stackLeave = useStackLeave();
+  const idleLeave = useMotionValue(0);
+  const leave = stackLeave ?? idleLeave;
   const contentY = useTransform(
-    scrollYProgress,
+    leave,
     [0, 1],
     [0, prefersReducedMotion ? 0 : -56]
   );
   const contentOpacity = useTransform(
-    scrollYProgress,
+    leave,
     [0, 0.85],
     [1, prefersReducedMotion ? 1 : 0.2]
   );
   const marqueeOpacity = useTransform(
-    scrollYProgress,
+    leave,
     [0, 1],
     [1, prefersReducedMotion ? 1 : 0.45]
   );
@@ -439,20 +438,22 @@ export function HeroSection() {
 
   return (
     <section
-      ref={heroRef}
-      id="hero"
       aria-labelledby="hero-heading"
       className="on-dark relative w-full overflow-hidden bg-pattern-gradient font-body text-white"
     >
       {/* Intro backdrop: ink black with matching pattern texture, fades out to
-          reveal the hero gradient as the heading slides into place. */}
-      {playIntro && !settled && (
-        <motion.div
-          aria-hidden="true"
-          style={{ opacity: coverOpacity }}
-          className="pointer-events-none fixed inset-0 z-20 bg-ink bg-pattern-light"
-        />
-      )}
+          reveal the hero gradient as the heading slides into place. Portalled
+          to the body so the stacked hero panel's transform can never trap it. */}
+      {playIntro &&
+        !settled &&
+        createPortal(
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: coverOpacity }}
+            className="pointer-events-none fixed inset-0 z-20 bg-ink bg-pattern-light"
+          />,
+          document.body
+        )}
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}

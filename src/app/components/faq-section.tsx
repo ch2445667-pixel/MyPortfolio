@@ -39,7 +39,6 @@ export function FaqSection() {
 
   return (
     <section
-      id="faq"
       aria-labelledby="faq-heading"
       className="on-dark w-full bg-pattern-gradient px-5 py-20 font-body text-white sm:px-6 md:px-8 md:py-28"
     >

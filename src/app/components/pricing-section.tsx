@@ -62,7 +62,6 @@ const PLANS = [
 export function PricingSection() {
   return (
     <section
-      id="pricing"
       aria-labelledby="pricing-heading"
       className="on-light relative w-full bg-ink bg-pattern-light font-body text-white"
     >

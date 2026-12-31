@@ -5,29 +5,41 @@ React 18, Vite 6, Tailwind CSS v4 and Motion.
 
 ## Running the code
 
-This project uses **pnpm** (pinned via the `packageManager` field).
+This project uses **pnpm**.
 
 - `pnpm install` installs dependencies.
-- `pnpm dev` starts the development server on loopback.
+- `pnpm dev` starts the Vite development server on `0.0.0.0:3000`.
 - `pnpm build` creates a production build in `dist/`.
 - `pnpm preview` serves the production build locally.
 
 ## Content and structure
 
-- `src/app/App.tsx` is the page shell: skip link, navbar, `main` with the
-  Hero, Work, Process, Why, Pricing and FAQ sections, then the footer. The navbar is a
-  compact white rounded-rectangle bar (logo + wordmark, ink section links, blue
-  gradient "Let's work" button) positioned over the top of the gradient hero,
-  with a transparent header so the hero colour runs to the top of the page. It
-  is absolutely positioned, not fixed or sticky, so it scrolls out of view with
-  the hero instead of following the reader.
+- `src/app/App.tsx` is the page shell: skip link, fixed `<Navbar />`, `main`
+  with the Hero, Work, Process, Why, Pricing and FAQ sections, then the
+  footer. Every section and the footer are wrapped in a `StackItem` from
+  `section-stack.tsx`, which owns the section `id` (`hero`, `work`, `process`,
+  `why`, `pricing`, `faq`, `contact`); the inner `<section>`/`<footer>`
+  elements no longer carry ids. The wrapped sections overlap and stack over
+  one another as you scroll (see "Motion and scroll behaviour" below).
+  The navbar is fixed at the top and never scrolls away. At rest it is a
+  compact white rounded card (logo + wordmark, ink section links, blue
+  gradient "Let's work" button) over the gradient hero. On scroll it morphs
+  into a thin rectangular scroll-progress bar: desktop/tablet 64px → 16px
+  tall (mobile 60px → 14px), sliding up to sit 10px from the top edge, corner
+  radius 12px → 4px (10px → 4px on mobile), with a frosted glass track and a
+  left-to-right fill. Its content fades out by 40px of scroll, becomes inert
+  and is removed from the accessibility tree, and the bar expands back to the
+  full navigation when you return to the top. The fill tracks total page
+  scroll progress.
   The footer is the closing CTA on ink (headline, subline and two buttons:
   the WhatsApp gradient pill plus a glass "Start a project" button that opens
   the Notion project-brief form in a new tab) with a gradient bottom bar
-  holding the social links and legal row, and it carries `id="contact"`, so
-  the navbar "Let's work" button scrolls to it. The Work banner's "Start a
+  holding the social links and legal row, and it is the `#contact` anchor, so
+  the navbar "Let's work" button scrolls to it. It fills one viewport with the
+  CTA centred and the gradient bar on the fold. The Work banner's "Start a
   project" button opens the same Notion form. The navbar links are Work,
-  Process, Why me, Pricing and FAQ (no separate Contact link).
+  Process, Why me, Pricing and FAQ (no separate Contact link); the "Let's
+  work" button goes to `#contact`.
 - The Pricing section (`pricing-section.tsx`) sits between Why and FAQ: a
   gradient band with rounded bottom corners on the ink surface, with three
   white plan cards (Single Thumbnail, Creator Pack, Channel Partner)
@@ -44,11 +56,48 @@ This project uses **pnpm** (pinned via the `packageManager` field).
   category text); a card's accessible name comes from its alt text, and the
   lightbox previews the image alone.
 - `src/app/components/` contains one component per section plus
+  `section-stack.tsx` (stacked slide-over/parallax wrapper), `navbar.tsx`,
+  `hero-section.tsx`, `reveal.tsx` (shared easing and reveal variants),
   `ThumbnailImage.tsx` (responsive `<picture>` with a JPEG fallback and an
-  in-frame error state).
+  in-frame error state) and `error-boundary.tsx`.
+- `src/app/intro.ts` holds the shared intro timeline constants
+  (`INTRO.scramble`, `hold`, `slide`, `navDelay`) and `shouldPlayIntro()`.
 - `src/styles/` holds self-hosted `@font-face` rules (`fonts.css`), Tailwind
-  theme tokens (`theme.css`) and global focus, skip-link, marquee and
+  theme tokens (`theme.css`, including the logo-derived pattern textures) and
+  global focus, skip-link, marquee, work-card, lightbox, section-stack and
   reduced-motion rules (`index.css`).
+
+## Motion and scroll behaviour
+
+- **Intro (fresh visits only):** on a visit at the top of the page with no
+  hash and no reduced-motion preference, an ink backdrop with the light
+  pattern covers the viewport while the hero heading sits centred at its normal
+  size. It types and scrambles in, holds briefly, then glides up into its hero
+  slot while the backdrop fades out to the gradient. The navbar drops in
+  during the slide (`INTRO.navDelay`), and the hero subline, stats count-up
+  and marquee reveal together at that same beat. Scrolling before it lands
+  (or opening a hash link / restored scroll position) skips the intro.
+  `prefers-reduced-motion` skips it too.
+- **Navbar morph:** see the navbar notes above (`navbar.tsx`:
+  `MORPH_RANGE_PX = 120`, `COLLAPSE_PX = 40`, `TARGET_TOP_GAP_PX = 10`).
+- **Section stack (`section-stack.tsx` + `.stack-*` rules in `index.css`):**
+  every section after the hero is pulled up over the tail of the previous one.
+  Each panel fills at least one viewport (`100svh`), sticks with its bottom
+  edge on the fold while it is being covered, and then recedes (scales to
+  0.95, lifts 24px and dims under a 42% veil) as the next panel climbs over
+  it. The incoming panel trails 48px behind its slot before settling into
+  place, which gives the layered parallax feel; the hero's headline and
+  marquee also drift and fade as Work covers them. Panels have rounded top
+  corners (20–32px) and a soft top shadow. z-index ascends from hero (1) to
+  footer (7), so later sections always paint on top. The footer is not pinned
+  and has no trailing scroll room. Each section's `id` lives on the wrapper's
+  natural, un-stuck position, so anchor links, deep links (`/#pricing`),
+  scrollspy and the mobile menu all land with the panel top at the viewport
+  top. Panel heights are measured into `--stack-h` (kept in sync with a
+  `ResizeObserver`), so FAQ accordion changes re-pin the geometry correctly.
+  With `prefers-reduced-motion`, the stack is disabled entirely: panels flow
+  in normal document order with natural heights, no pinning, overlap,
+  scaling, dimming, rounded edges or shadows, and `--stack-room` is 0.
 
 ## Images and fonts
 
@@ -63,25 +112,35 @@ This project uses **pnpm** (pinned via the `packageManager` field).
   `.source-assets/` is ignored by git and is not part of the deployed build.
 - `public/assets/og-cover.jpg` is generated by
   `powershell -ExecutionPolicy Bypass -File scripts\make-og-image.ps1`.
-- Fonts are self-hosted: Manrope (variable, `src/assets/fonts/Manrope-latin.woff2`)
-  for body and UI text, Coconat Regular (`Coconat-Regular.otf`) for display
-  headings. There are no third-party font requests.
+- Fonts: Manrope (variable, `src/assets/fonts/Manrope-latin.woff2`) is loaded
+  via `@font-face` in `fonts.css` and is the only bundled web font. The display
+  token still lists `Coconat` first, but no `@font-face` is registered for it
+  (and `Coconat-Regular.otf` is not requested), so headings currently render
+  in Manrope. There are no third-party font requests.
 
 ## Static fallback
 
 `index.html` contains a text-first fallback inside `#root` so crawlers and
 visitors without JavaScript still get the page copy, landmarks, section ids
-and contact links. The header repeats the compact white rounded-rectangle
-navbar over the gradient hero (logo, section links, gradient "Let's work"
-button) without a fixed position.
-Work shows the same 16 thumbnails as plain images, Pricing lists the same
-three packages, and the footer repeats the closing CTA on ink (headline, subline and two contact
-buttons) with a gradient bottom bar for the social links and legal row, as the
-`#contact` target. React
-replaces it when it mounts. The fallback is not a pixel-identical copy of the app: the lightbox
-and FAQ accordion only exist in the React version. When updating section copy,
-gallery items or contact details, update both `src/app/` and the fallback in
-`index.html`.
+and contact links. A `<noscript>` note at the top tells visitors they are
+seeing the static version. Before React mounts, `public/boot.js` adds
+`html.js-boot` so the ink surface with the logo pattern covers the gap.
+The fallback header is fixed at the top and repeats the navbar's rest
+geometry (60px tall, 24px from the top on mobile; 64px tall, 32/36px from the
+top at `sm`/`md`). Where CSS scroll-driven animations are supported, it also
+mirrors the app's morph on desktop/tablet (collapse to a 16px bar with 4px
+corners, 10px from the top, glass track + rectangular scroll-progress fill,
+content fading out) and cross-fades the surface/glass/fill on mobile. Hero,
+Work, Process, Why, Pricing and FAQ use the same pattern backgrounds and copy
+as the app; Work shows the same 16 thumbnails as plain images, Pricing lists
+the same three packages, and the footer repeats the closing CTA on ink
+(headline, subline and two contact buttons) with a gradient bottom bar for
+the social links and legal row, as the `#contact` target. React replaces it
+when it mounts. The fallback is not a pixel-identical copy of the app: the
+lightbox, FAQ accordion, intro, navbar scrollspy/mobile menu and the stacked
+section slide-over/parallax exist only in the React version (the fallback's
+sections simply flow in order). When updating section copy, gallery items or
+contact details, update both `src/app/` and the fallback in `index.html`.
 
 ## Deployment notes
 

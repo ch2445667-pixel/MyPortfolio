@@ -9,6 +9,7 @@ import { PricingSection } from "./components/pricing-section";
 import { FaqSection } from "./components/faq-section";
 import { FooterSection } from "./components/footer-section";
 import { ErrorBoundary } from "./components/error-boundary";
+import { StackItem } from "./components/section-stack";
 
 export default function App() {
   // The app has replaced the static fallback; drop the pre-mount cover that
@@ -63,27 +64,41 @@ export default function App() {
 
       <main id="main" tabIndex={-1}>
         <ErrorBoundary>
-          <HeroSection />
+          <StackItem id="hero" order={1} first>
+            <HeroSection />
+          </StackItem>
         </ErrorBoundary>
         <ErrorBoundary>
-          <PortfolioSection />
+          <StackItem id="work" order={2}>
+            <PortfolioSection />
+          </StackItem>
         </ErrorBoundary>
         <ErrorBoundary>
-          <ProcessSection />
+          <StackItem id="process" order={3}>
+            <ProcessSection />
+          </StackItem>
         </ErrorBoundary>
         <ErrorBoundary>
-          <WhySection />
+          <StackItem id="why" order={4}>
+            <WhySection />
+          </StackItem>
         </ErrorBoundary>
         <ErrorBoundary>
-          <PricingSection />
+          <StackItem id="pricing" order={5}>
+            <PricingSection />
+          </StackItem>
         </ErrorBoundary>
         <ErrorBoundary>
-          <FaqSection />
+          <StackItem id="faq" order={6}>
+            <FaqSection />
+          </StackItem>
         </ErrorBoundary>
       </main>
 
       <ErrorBoundary>
-        <FooterSection />
+        <StackItem id="contact" order={7} last>
+          <FooterSection />
+        </StackItem>
       </ErrorBoundary>
     </MotionConfig>
   );
