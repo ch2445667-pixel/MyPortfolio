@@ -64,12 +64,12 @@ export default function App() {
 
       <main id="main" tabIndex={-1}>
         <ErrorBoundary>
-          <StackItem id="hero" order={1} first>
+          <StackItem id="hero" order={1} first flow>
             <HeroSection />
           </StackItem>
         </ErrorBoundary>
         <ErrorBoundary>
-          <StackItem id="work" order={2}>
+          <StackItem id="work" order={2} base>
             <PortfolioSection />
           </StackItem>
         </ErrorBoundary>

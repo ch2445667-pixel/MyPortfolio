@@ -45,19 +45,19 @@ interface BarMetrics {
 
 function getBarMetrics(): BarMetrics {
   if (typeof window === "undefined") {
-    return { restHeight: 64, targetHeight: 16, restRadius: 12, shiftY: -26 };
+    return { restHeight: 56, targetHeight: 16, restRadius: 12, shiftY: -18 };
   }
   const w = window.innerWidth;
   if (w < 640) {
-    // Matches pt-6 (24px), h-[60px], rounded-[10px]
-    return { restHeight: 60, targetHeight: 14, restRadius: 10, shiftY: TARGET_TOP_GAP_PX - 24 };
+    // Matches pt-5 (20px), 52px bar, rounded-[10px]
+    return { restHeight: 52, targetHeight: 14, restRadius: 10, shiftY: TARGET_TOP_GAP_PX - 20 };
   }
   if (w < 768) {
-    // Matches sm:pt-8 (32px), sm:h-16 (64px), sm:rounded-xl (12px)
-    return { restHeight: 64, targetHeight: 16, restRadius: 12, shiftY: TARGET_TOP_GAP_PX - 32 };
+    // Matches sm:pt-6 (24px), 56px bar, sm:rounded-xl (12px)
+    return { restHeight: 56, targetHeight: 16, restRadius: 12, shiftY: TARGET_TOP_GAP_PX - 24 };
   }
-  // Matches md:pt-9 (36px), sm:h-16 (64px), sm:rounded-xl (12px)
-  return { restHeight: 64, targetHeight: 16, restRadius: 12, shiftY: TARGET_TOP_GAP_PX - 36 };
+  // Matches md:pt-7 (28px), 56px bar, sm:rounded-xl (12px)
+  return { restHeight: 56, targetHeight: 16, restRadius: 12, shiftY: TARGET_TOP_GAP_PX - 28 };
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -303,24 +303,20 @@ export function Navbar() {
         collapsed ? "pointer-events-none" : ""
       }`}
     >
-      {/* Subtle feathered blur along the top edge as the bar collapses. */}
+      {/* Top scrim: as the bar collapses, the top edge fades from black to
+          transparent so passing content darkens behind the progress bar
+          instead of blurring. */}
       <motion.div
         aria-hidden="true"
-        style={{
-          opacity: glassOpacity,
-          WebkitMaskImage:
-            "linear-gradient(to bottom, black 0%, black 40%, transparent 100%)",
-          maskImage:
-            "linear-gradient(to bottom, black 0%, black 40%, transparent 100%)",
-        }}
-        className="pointer-events-none absolute inset-x-0 top-0 h-14 backdrop-blur-[6px]"
+        style={{ opacity: glassOpacity }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-black via-black/55 to-transparent"
       />
 
       <motion.div
         initial={playIntro ? { opacity: 0, y: -18 } : false}
         animate={barShown ? { opacity: 1, y: 0 } : { opacity: 0, y: -18 }}
         transition={{ duration: 0.6, ease: EASE_OUT }}
-        className="relative mx-auto w-full max-w-[960px] pt-6 sm:pt-8 md:pt-9"
+        className="relative mx-auto w-full max-w-[680px] pt-5 sm:pt-6 md:pt-7"
       >
         <motion.div
           style={{
@@ -372,29 +368,29 @@ export function Navbar() {
               scale: contentScale,
               y: contentY,
             }}
-            className="relative px-2.5 py-2 sm:px-3 sm:py-2.5 md:px-3.5"
+            className="relative px-2 py-1 sm:px-2.5 sm:py-1.5 md:px-3"
           >
-            <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <div className="flex items-center justify-between gap-1.5 sm:gap-2">
               <a
                 href="#hero"
                 onClick={closeMenu}
                 aria-label="Tanzeelgfx, back to top"
-                className="flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-[8px] text-ink sm:gap-2"
+                className="flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-[8px] text-ink"
               >
                 <img
                   src={logoImg}
                   alt=""
-                  width={44}
-                  height={44}
+                  width={40}
+                  height={40}
                   draggable={false}
-                  className="h-10 w-10 rounded-[8px] object-cover object-[50%_30%] sm:h-11 sm:w-11 sm:rounded-[10px]"
+                  className="h-9 w-9 rounded-[8px] object-cover object-[50%_30%] sm:h-10 sm:w-10 sm:rounded-[9px]"
                 />
-                <span className="hidden -mb-[0.22em] whitespace-nowrap bg-gradient-brand bg-clip-text pb-[0.22em] font-display text-[1.1rem] leading-none text-transparent min-[360px]:inline-block sm:text-[1.3rem]">
+                <span className="hidden -mb-[0.22em] whitespace-nowrap bg-gradient-brand bg-clip-text pb-[0.22em] font-display text-[1.02rem] leading-none text-transparent min-[360px]:inline-block sm:text-[1.18rem]">
                   Tanzeelgfx
                 </span>
               </a>
 
-              <ul className="hidden items-center gap-0.5 md:flex lg:gap-1">
+              <ul className="hidden items-center gap-0.5 md:flex">
                 {NAV_LINKS.map((link) => {
                   const isActive = activeSection === link.id;
                   return (
@@ -402,7 +398,7 @@ export function Navbar() {
                       <a
                         href={`#${link.id}`}
                         aria-current={isActive ? "location" : undefined}
-                        className={`inline-flex min-h-11 items-center rounded-[8px] px-3 text-[0.9rem] font-medium transition-colors lg:px-3.5 lg:text-[0.92rem] ${
+                        className={`inline-flex min-h-11 items-center rounded-[8px] px-2.5 text-[0.85rem] font-medium transition-colors lg:px-3 lg:text-[0.88rem] ${
                           isActive
                             ? "text-ink"
                             : "text-ink-muted hover:bg-ink/5 hover:text-ink"
@@ -433,7 +429,7 @@ export function Navbar() {
                 <a
                   href="#contact"
                   onClick={closeMenu}
-                  className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-gradient-brand px-3.5 text-[0.85rem] font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] sm:gap-2 sm:px-5 sm:text-[0.9rem]"
+                  className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-gradient-brand px-3 text-[0.82rem] font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.97] sm:px-4 sm:text-[0.86rem]"
                 >
                   Let&apos;s work
                   <ArrowRight

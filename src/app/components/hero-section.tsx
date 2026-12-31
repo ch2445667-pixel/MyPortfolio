@@ -12,12 +12,10 @@ import {
   useInView,
   useMotionValue,
   useReducedMotion,
-  useTransform,
 } from "motion/react";
 import { THUMBNAIL_ITEMS, type Thumbnail } from "../thumbnails";
 import { ThumbnailImage } from "./ThumbnailImage";
 import { EASE_OUT } from "./reveal";
-import { useStackLeave } from "./section-stack";
 import { INTRO, INTRO_SLIDE_EASE, shouldPlayIntro } from "../intro";
 
 // Interleaved so the two marquee rows never show adjacent pieces side by side.
@@ -348,27 +346,6 @@ export function HeroSection() {
   const holdRef = useRef(0);
   const revealTimerRef = useRef(0);
 
-  // Scroll-linked depth: while the Work panel slides over the pinned hero,
-  // the headline drifts up and fades and the marquee softens behind it.
-  const stackLeave = useStackLeave();
-  const idleLeave = useMotionValue(0);
-  const leave = stackLeave ?? idleLeave;
-  const contentY = useTransform(
-    leave,
-    [0, 1],
-    [0, prefersReducedMotion ? 0 : -56]
-  );
-  const contentOpacity = useTransform(
-    leave,
-    [0, 0.85],
-    [1, prefersReducedMotion ? 1 : 0.2]
-  );
-  const marqueeOpacity = useTransform(
-    leave,
-    [0, 1],
-    [1, prefersReducedMotion ? 1 : 0.45]
-  );
-
   // Measure how far the heading sits from the middle of the viewport and
   // start it there (before the first paint, so it never flashes in place).
   useLayoutEffect(() => {
@@ -452,10 +429,7 @@ export function HeroSection() {
         />
       )}
 
-      <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-30 mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-36 text-center sm:px-6 sm:pt-40 md:pb-10 md:pt-44"
-      >
+      <div className="relative z-30 mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-8 pt-36 text-center sm:px-6 sm:pt-40 md:pb-10 md:pt-44">
         <motion.h1
           ref={headingRef}
           id="hero-heading"
@@ -507,12 +481,9 @@ export function HeroSection() {
             </div>
           ))}
         </motion.dl>
-      </motion.div>
+      </div>
 
-      <motion.div
-        style={{ opacity: marqueeOpacity }}
-        className="relative z-30 pb-10 md:pb-14"
-      >
+      <div className="relative z-30 pb-10 md:pb-14">
         <motion.div
           initial={playIntro ? { opacity: 0, y: 18 } : false}
           animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
@@ -523,7 +494,7 @@ export function HeroSection() {
           <MarqueeRow items={ROW_ONE} />
           <MarqueeRow items={ROW_TWO} reverse />
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }

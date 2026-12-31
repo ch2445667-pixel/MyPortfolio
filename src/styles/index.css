@@ -179,6 +179,13 @@
 
 .stack-item {
   position: relative;
+  /* View timelines for the native scroll-driven stack animations below:
+     the wrapper's own timeline (its top crossing the fold) drives the enter
+     lag, and the trailing room's timeline (its top crossing the fold) drives
+     the recede + shade. `timeline-scope` lets the panel reference the room's
+     timeline even though the room is a sibling. */
+  view-timeline-name: --stack-enter;
+  timeline-scope: --stack-leave;
 }
 
 .stack-item--pulled {
@@ -219,6 +226,19 @@
   margin-top: auto;
 }
 
+/* Hero that hands over in normal flow: it scrolls away with the page instead
+   of pinning, and keeps no scroll room, so Work simply follows it and never
+   slides on top of it. Work is the base of the stack: no negative pull, then
+   pinned as usual while the next section climbs over it. */
+.stack-item--flow .stack-panel {
+  position: relative;
+  top: auto;
+}
+
+.stack-item--flow .stack-room {
+  height: 0;
+}
+
 /* Footer: no pin and no room after it; its inner column fills the viewport so
    the closing CTA sits centred with the gradient bar on the fold. */
 .stack-item--last .stack-panel {
@@ -238,6 +258,7 @@
 
 .stack-room {
   height: var(--stack-room);
+  view-timeline-name: --stack-leave;
 }
 
 /* Nothing follows the footer, so it keeps no trailing scroll room. */
@@ -245,14 +266,84 @@
   height: 0;
 }
 
-/* Dimming veil that fades in over a panel while the next one covers it. */
+/* Dimming veil that fades in over a panel while the next one covers it.
+   Hidden by default so browsers without scroll-driven animations (and any
+   moment the timeline is inactive) show the panels undimmed; the animation
+   below drives it from 0 to 0.42. */
 .stack-shade {
   position: absolute;
   inset: 0;
   z-index: 10;
   border-radius: inherit;
   background-color: #0a0b10;
+  opacity: 0;
   pointer-events: none;
+}
+
+/* Native scroll-driven stack motion. The timeline ranges below span the
+   viewport height while the wrapper's top (enter) or the room's top (leave)
+   crosses from the fold to the top of the viewport. Running these on the
+   compositor keeps the animated panels in lockstep with sticky pinning, with
+   no per-frame JavaScript and no jitter. Browsers without scroll-driven
+   animations simply keep the panels sticking and stacking: the panels stay
+   neutral (translate/scale unset) and the shade stays at opacity 0. */
+@keyframes stack-enter {
+  from {
+    translate: 0 48px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes stack-recede {
+  from {
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    translate: 0 -24px;
+    scale: 0.95;
+  }
+}
+
+@keyframes stack-shade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.42;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  /* Work (base of the stack): no enter lag, only recedes under Process. The
+     recede fills forwards only, so before its range the panel stays neutral. */
+  .stack-item--base .stack-panel {
+    animation: stack-recede linear forwards;
+    animation-timeline: --stack-leave;
+    animation-range: entry 0% entry 100%;
+  }
+
+  /* Pulled sections: trail their slot by up to 48px while climbing in, then
+     recede as the next panel climbs over them. The enter and recede ranges
+     never overlap (a panel is only covered once it fills the fold), so the
+     recede simply takes over while the enter is parked on its neutral end
+     keyframe. This keeps both animations to plain replace mode, which the
+     compositor can run on their own threads. */
+  .stack-item--pulled .stack-panel {
+    animation:
+      stack-enter linear both,
+      stack-recede linear forwards;
+    animation-timeline: --stack-enter, --stack-leave;
+    animation-range: entry 0% entry 100%, entry 0% entry 100%;
+  }
+
+  .stack-shade {
+    animation: stack-shade linear both;
+    animation-timeline: --stack-leave;
+    animation-range: entry 0% entry 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -285,6 +376,9 @@
     background-color: transparent;
     box-shadow: none;
     transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    animation: none !important;
   }
 
   .stack-panel > :where(section, footer) {

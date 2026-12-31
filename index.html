@@ -175,21 +175,21 @@
       /* With JavaScript off the navbar still stays fixed at the top and (in
          browsers with CSS scroll-driven animations) mirrors the app's morph
          into the scroll-progress bar. Without support it stays a plain bar. */
-      .sf-header { --sf-nav-top: 24px; --sf-nav-h: 60px; --sf-nav-radius: 10px; position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding-top: var(--sf-nav-top); background: transparent; }
-      .sf-nav-wrap { max-width: 992px; padding-left: 16px; padding-right: 16px; }
+      .sf-header { --sf-nav-top: 20px; --sf-nav-h: 52px; --sf-nav-radius: 10px; position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding-top: var(--sf-nav-top); background: transparent; }
+      .sf-nav-wrap { max-width: 712px; padding-left: 16px; padding-right: 16px; }
       .sf-nav { position: relative; overflow: hidden; border-radius: var(--sf-nav-radius); color: #1D1E23; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); }
       .sf-nav-surface, .sf-nav-glass, .sf-nav-fill { position: absolute; inset: 0; pointer-events: none; }
       .sf-nav-surface { background: #FFFFFF; }
       .sf-nav-glass { opacity: 0; background: rgba(29, 30, 35, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
       .sf-nav-fill { clip-path: inset(0 100% 0 0); background: linear-gradient(to right, #DCE4FF, #FFFFFF); }
-      .sf-nav-content { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 10px 12px; }
-      .sf-brand { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-family: Coconat, Manrope, system-ui, sans-serif; font-size: 1.2rem; line-height: 1; color: #1D1E23; text-decoration: none; }
+      .sf-nav-content { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; }
+      .sf-brand { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-family: Coconat, Manrope, system-ui, sans-serif; font-size: 1.02rem; line-height: 1; color: #1D1E23; text-decoration: none; }
       .sf-brand-text { display: inline-block; padding-bottom: 0.22em; margin-bottom: -0.22em; line-height: 1; background-color: #3347F4; background-image: linear-gradient(135deg, #576AF7, #3347F4); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .sf-brand img { display: block; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; object-position: 50% 30%; }
-      .sf-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: rgba(29, 30, 35, 0.68); font-size: 0.9rem; font-weight: 500; text-decoration: none; }
+      .sf-brand img { display: block; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; object-position: 50% 30%; }
+      .sf-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: rgba(29, 30, 35, 0.68); font-size: 0.85rem; font-weight: 500; text-decoration: none; }
       .sf-nav a:hover { color: #1D1E23; }
       .sf-nav .sf-brand { color: #1D1E23; font-weight: 400; }
-      .sf-nav .sf-cta { padding: 0 16px; border-radius: 8px; background-color: #3347F4; background-image: linear-gradient(135deg, #576AF7, #3347F4); color: #FFFFFF; font-weight: 700; }
+      .sf-nav .sf-cta { padding: 0 14px; border-radius: 8px; background-color: #3347F4; background-image: linear-gradient(135deg, #576AF7, #3347F4); color: #FFFFFF; font-size: 0.86rem; font-weight: 700; }
       .sf-nav .sf-cta:hover { color: #FFFFFF; filter: brightness(1.1); }
       .sf-nav a:focus-visible { outline: 2px solid #1D1E23; outline-offset: 3px; }
       .sf h1, .sf h2, .sf h3 { margin: 0; font-family: Coconat, Manrope, system-ui, sans-serif; font-weight: 400; line-height: 1.08; }
@@ -274,15 +274,18 @@
       .sf-social a { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 4px; color: rgba(255, 255, 255, 0.8); font-size: 0.85rem; font-weight: 500; text-decoration: none; }
       .sf-social a:hover { color: #FFFFFF; }
       @media (min-width: 640px) {
-        .sf-header { --sf-nav-top: 32px; --sf-nav-h: 64px; --sf-nav-radius: 12px; }
-        .sf-nav-wrap { max-width: 1008px; padding-left: 24px; padding-right: 24px; }
+        .sf-header { --sf-nav-top: 24px; --sf-nav-h: 56px; --sf-nav-radius: 12px; }
+        .sf-nav-wrap { max-width: 728px; padding-left: 24px; padding-right: 24px; }
         .sf-nav { height: var(--sf-nav-h); }
-        .sf-nav-content { height: 100%; padding: 0 12px; }
+        .sf-nav-content { height: 100%; flex-wrap: nowrap; padding: 0 10px; }
+        .sf-brand { font-size: 1.18rem; }
+        .sf-brand img { width: 40px; height: 40px; border-radius: 9px; }
         .sf-note { padding-top: 112px; }
         .sf-hero { padding-top: 148px; }
       }
       @media (min-width: 768px) {
-        .sf-header { --sf-nav-top: 36px; }
+        .sf-header { --sf-nav-top: 28px; }
+        .sf-nav-content { padding: 0 12px; }
         .sf-hero { padding-top: 164px; }
       }
       @keyframes sf-surface-out {
@@ -301,8 +304,8 @@
         from { clip-path: inset(0 100% 0 0); }
         to { clip-path: inset(0 0 0 0); }
       }
-      /* Desktop/tablet fallback mirrors the app's thin progress bar: 64px tall
-         at rest, collapsing to a 16px rect (4px radius) 10px from the top. */
+      /* Desktop/tablet fallback mirrors the app's thin progress bar: a 56px
+         bar at rest, collapsing to a 16px rect (4px radius) 10px from the top. */
       @keyframes sf-nav-collapse {
         from { height: var(--sf-nav-h); border-radius: var(--sf-nav-radius); transform: translateY(0); }
         to { height: 16px; border-radius: 4px; transform: translateY(calc(10px - var(--sf-nav-top))); }
