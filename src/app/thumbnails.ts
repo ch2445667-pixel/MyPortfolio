@@ -70,9 +70,9 @@ export const THUMBNAIL_ITEMS: Thumbnail[] = [
     "Aviation thumbnail showing a Rafale fighter jet over a hunter scene with bold overlaid text"
   ),
   thumbnail(
-    "tiktok-shop",
-    "tiktok shop client v3",
-    "TikTok Shop client thumbnail with a product cutout and oversized promotional text"
+    "china-war",
+    "china war thumbnail",
+    "Geopolitics thumbnail showing Xi Jinping's eyes behind miniature container ships, with a blue US-flagged ship surrounded by red Chinese-flagged ships"
   ),
   thumbnail(
     "ferrari-luce",
@@ -95,9 +95,9 @@ export const THUMBNAIL_ITEMS: Thumbnail[] = [
     "Elon Musk interview thumbnail with a close-up portrait and single-word headline"
   ),
   thumbnail(
-    "claude-cheatcode",
-    "claude cheatcode thumbnail v2",
-    "Claude AI cheat code thumbnail with a terminal prompt and technical overlay text"
+    "trump-documentary",
+    "trump documentry thumbnail",
+    "Political documentary thumbnail with Donald Trump's face behind a grid of black-and-white portraits and the text The New World Order and Who Rules Next"
   ),
   thumbnail(
     "bonnie-clyde",
@@ -125,8 +125,8 @@ export const THUMBNAIL_ITEMS: Thumbnail[] = [
     "Video editing tutorial thumbnail styled after a streaming service with light neutral palette"
   ),
   thumbnail(
-    "mrbeast-v4",
-    "mrbeast thumbnail v4",
-    "Clickbait challenge thumbnail with extreme facial expression and heavy outline text"
+    "practice-irl",
+    "practice irl thumb 2",
+    "Challenge style thumbnail showing a worried man in a vest in front of a chain-link fence and a rusty Warning Do Not Enter sign beside a watchtower and industrial plant"
   ),
 ];
