@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import {
   animate,
   motion,
@@ -442,18 +441,16 @@ export function HeroSection() {
       className="on-dark relative w-full overflow-hidden bg-pattern-gradient font-body text-white"
     >
       {/* Intro backdrop: ink black with matching pattern texture, fades out to
-          reveal the hero gradient as the heading slides into place. Portalled
-          to the body so the stacked hero panel's transform can never trap it. */}
-      {playIntro &&
-        !settled &&
-        createPortal(
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: coverOpacity }}
-            className="pointer-events-none fixed inset-0 z-20 bg-ink bg-pattern-light"
-          />,
-          document.body
-        )}
+          reveal the hero gradient as the heading slides into place. It stays
+          inside the hero section (not portalled) so it paints below the z-30
+          heading that scrambles on top of it, and above the hero background. */}
+      {playIntro && !settled && (
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: coverOpacity }}
+          className="pointer-events-none fixed inset-0 z-20 bg-ink bg-pattern-light"
+        />
+      )}
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}

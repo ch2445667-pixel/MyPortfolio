@@ -54,7 +54,8 @@ This project uses **pnpm**.
 - `src/app/thumbnails.ts` is the portfolio list: alt text and image paths for
   each of the 16 pieces. Gallery cards show only the thumbnail (no title or
   category text); a card's accessible name comes from its alt text, and the
-  lightbox previews the image alone.
+  lightbox previews the image alone. The Work grid is 2 columns on phones and
+  3 columns from 768px up (so the 16th item sits alone on the last row).
 - `src/app/components/` contains one component per section plus
   `section-stack.tsx` (stacked slide-over/parallax wrapper), `navbar.tsx`,
   `hero-section.tsx`, `reveal.tsx` (shared easing and reveal variants),

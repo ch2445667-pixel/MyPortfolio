@@ -17,7 +17,7 @@ const ITEMS = THUMBNAIL_ITEMS;
 const TOTAL = ITEMS.length;
 
 const CARD_SIZES =
-  "(min-width: 1400px) 311px, (min-width: 1024px) 23vw, (min-width: 640px) 45vw, 46vw";
+  "(min-width: 1400px) 435px, (min-width: 1024px) 31vw, (min-width: 768px) 28vw, (min-width: 640px) 45vw, 46vw";
 const LIGHTBOX_SIZES =
   "(min-width: 1088px) 1040px, (min-width: 640px) 88vw, 92vw";
 
@@ -166,7 +166,7 @@ export function PortfolioSection() {
 
         <ul
           aria-label="Thumbnail portfolio"
-          className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:mt-14 md:grid-cols-3 lg:grid-cols-4 lg:gap-5"
+          className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:mt-14 md:grid-cols-3 lg:gap-5"
         >
           {ITEMS.map((item, index) => (
             <motion.li
@@ -176,7 +176,7 @@ export function PortfolioSection() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{
                 duration: 0.55,
-                delay: (index % 4) * 0.07,
+                delay: (index % 3) * 0.07,
                 ease: EASE_OUT,
               }}
             >
